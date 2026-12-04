@@ -86,13 +86,14 @@ function ArchitectureSignalRail({ stages }: { stages: StageState[] }) {
     stages.findIndex((s) => s.status === "active")
   );
   const doneCount = stages.filter((s) => s.status === "done").length;
-  const fillPct = Math.min(100, Math.round(((Math.max(doneCount, activeIdx)) / (stages.length - 1)) * 100));
+  const fillPct = Math.min(
+    100,
+    Math.round((Math.max(doneCount, activeIdx) / (stages.length - 1)) * 100)
+  );
 
   return (
     <div className="relative py-2">
-      {/* Hairline Track */}
       <div className="absolute left-4 right-4 top-6 h-[1px] bg-[#e5e5e1]" />
-      {/* Active Ink Signal Line */}
       <div
         className="absolute left-4 top-6 h-[1.5px] bg-[#141413] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ width: `calc(${fillPct}% - 2rem)` }}
@@ -144,43 +145,42 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
     const genre = telemetry.html?.genre ?? "App";
 
     return (
-      <div key="html" className="animate-fade-slide grid gap-6 md:grid-cols-12 md:items-stretch">
+      <div key="html" className="animate-fade-slide grid h-full gap-6 md:grid-cols-12">
         {/* Indented HTML DOM Tree */}
-        <div className="rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 font-mono text-xs md:col-span-7">
-          <div className="mb-5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+        <div className="flex flex-col justify-center rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 font-mono text-xs md:col-span-7">
+          <div className="mb-4 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
             <span>Document Object Model</span>
             <span>lxml.html.fromstring()</span>
           </div>
 
           <div className="space-y-2 text-[#a1a1aa]">
             <div>&lt;html lang=&quot;en&quot;&gt;</div>
-            <div className="border-l border-[#e5e5e1] pl-4 space-y-2">
-              <div>&lt;head&gt;</div>
+            <div className="space-y-2 border-l border-[#e5e5e1] pl-4">
               <div
-                className="animate-fade-slide border-l border-[#e5e5e1] pl-4 flex flex-wrap items-center gap-2"
-                style={{ animationDelay: "100ms" }}
+                className="animate-fade-slide flex flex-wrap items-center gap-2"
+                style={{ animationDelay: "90ms" }}
               >
                 <span>&lt;meta property=&quot;app_id&quot;</span>
-                <span className="rounded-full border border-[#e5e5e1] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#141413]">
+                <span className="max-w-[200px] truncate rounded-full border border-[#e5e5e1] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#141413]">
                   {appId}
                 </span>
                 <span>/&gt;</span>
               </div>
               <div>&lt;body&gt;</div>
-              <div className="border-l border-[#e5e5e1] pl-4 space-y-2.5">
+              <div className="space-y-2.5 border-l border-[#e5e5e1] pl-4">
                 <div
                   className="animate-fade-slide flex flex-wrap items-center gap-2"
-                  style={{ animationDelay: "220ms" }}
+                  style={{ animationDelay: "200ms" }}
                 >
                   <span>&lt;h1 itemprop=&quot;name&quot;&gt;</span>
-                  <span className="rounded-full border border-[#141413] bg-white px-3 py-0.5 font-sans text-xs font-semibold text-[#141413]">
+                  <span className="max-w-[210px] truncate rounded-full border border-[#141413] bg-white px-3 py-0.5 font-sans text-xs font-semibold text-[#141413]">
                     {title}
                   </span>
                   <span>&lt;/h1&gt;</span>
                 </div>
                 <div
                   className="animate-fade-slide flex flex-wrap items-center gap-2"
-                  style={{ animationDelay: "340ms" }}
+                  style={{ animationDelay: "310ms" }}
                 >
                   <span>&lt;div itemprop=&quot;genre&quot;&gt;</span>
                   <span className="rounded-full border border-[#e5e5e1] bg-white px-2.5 py-0.5 font-sans text-[11px] font-medium text-[#141413]">
@@ -190,7 +190,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
                 </div>
                 <div
                   className="animate-fade-slide flex flex-wrap items-center gap-2"
-                  style={{ animationDelay: "460ms" }}
+                  style={{ animationDelay: "420ms" }}
                 >
                   <span>&lt;script key=&quot;ds:5&quot;&gt;</span>
                   <span className="rounded-full border border-[#e5e5e1] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#141413]">
@@ -209,20 +209,20 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
             <span>Resolved Entity</span>
             <span>XPath → JSON</span>
           </div>
-          <div className="my-8 space-y-1.5">
-            <div className="text-3xl font-semibold leading-tight tracking-tight text-[#141413]">
+          <div className="my-4 space-y-1.5">
+            <div className="line-clamp-2 text-2xl font-semibold leading-tight tracking-tight text-[#141413] sm:text-3xl">
               {title}
             </div>
-            <div className="font-mono text-xs text-[#8c8c86]">{appId}</div>
+            <div className="truncate font-mono text-xs text-[#8c8c86]">{appId}</div>
           </div>
-          <div className="grid grid-cols-2 gap-4 border-t border-[#f0f0ec] pt-5">
+          <div className="grid grid-cols-2 gap-4 border-t border-[#f0f0ec] pt-4">
             <div>
               <div className="font-mono text-[10px] uppercase text-[#a1a1aa]">Rating</div>
               <div className="mt-1 text-xl font-light text-[#141413]">{score}</div>
             </div>
             <div>
               <div className="font-mono text-[10px] uppercase text-[#a1a1aa]">Installs</div>
-              <div className="mt-1 text-xl font-light text-[#141413]">{installs}</div>
+              <div className="mt-1 truncate text-xl font-light text-[#141413]">{installs}</div>
             </div>
           </div>
         </div>
@@ -232,12 +232,12 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
 
   if (stage === "scrape") {
     return (
-      <div key="scrape" className="animate-fade-slide grid gap-6 md:grid-cols-12 md:items-center">
-        <div className="rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 md:col-span-4">
+      <div key="scrape" className="animate-fade-slide grid h-full gap-6 md:grid-cols-12 md:items-stretch">
+        <div className="flex flex-col justify-between rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 md:col-span-4">
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
             Streamed Corpus
           </div>
-          <div className="mt-6 flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2">
             <span className="text-6xl font-light tracking-tight tabular-nums text-[#141413]">
               {telemetry.scrape?.collected ?? 0}
             </span>
@@ -245,31 +245,36 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
               / {telemetry.scrape?.total ?? "—"}
             </span>
           </div>
-          <p className="mt-4 text-xs text-[#71717a]">Live reviews arriving in batches of 100.</p>
+          <p className="text-xs text-[#71717a]">Live reviews arriving via batchexecute.</p>
         </div>
 
-        <div className="space-y-3 md:col-span-8">
-          {(telemetry.scrape?.snippets ?? ["Connecting to Play Store RPC..."]).map((snip, idx) => (
-            <div
-              key={`${snip.slice(0, 14)}-${idx}`}
-              style={{ animationDelay: `${idx * 100}ms` }}
-              className="animate-fade-slide rounded-2xl border border-[#e5e5e1] bg-white px-5 py-4 text-sm text-[#141413]"
-            >
-              <span className="mr-2 font-mono text-[10px] text-[#a1a1aa]">0{idx + 1}</span>
-              &ldquo;{snip}&rdquo;
-            </div>
-          ))}
+        <div className="flex flex-col justify-center space-y-3 overflow-hidden md:col-span-8">
+          {(telemetry.scrape?.snippets ?? ["Connecting to Play Store RPC..."])
+            .slice(0, 3)
+            .map((snip, idx) => (
+              <div
+                key={`${snip.slice(0, 14)}-${idx}`}
+                style={{ animationDelay: `${idx * 110}ms` }}
+                className="animate-fade-slide truncate rounded-2xl border border-[#e5e5e1] bg-white px-5 py-4 text-sm text-[#141413]"
+              >
+                <span className="mr-3 font-mono text-[10px] text-[#a1a1aa]">0{idx + 1}</span>
+                &ldquo;{snip}&rdquo;
+              </div>
+            ))}
         </div>
       </div>
     );
   }
 
   if (stage === "eda") {
-    const rawWords = (telemetry.eda?.raw_sample ?? "").split(/\s+/).filter(Boolean);
+    const rawWords = (telemetry.eda?.raw_sample ?? "").split(/\s+/).filter(Boolean).slice(0, 24);
     const cleanSet = new Set((telemetry.eda?.cleaned_sample ?? "").split(/\s+/).filter(Boolean));
 
     return (
-      <div key="eda" className="animate-fade-slide rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 space-y-6">
+      <div
+        key="eda"
+        className="animate-fade-slide flex h-full flex-col justify-between rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
           <span>Token Alchemy · Stopwords Dissolve, Signal Remains</span>
           <span>
@@ -277,18 +282,18 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="my-auto flex flex-wrap gap-2.5 py-4">
           {rawWords.map((word, idx) => {
             const norm = word.toLowerCase().replace(/[^a-z]/g, "");
             const kept = cleanSet.has(norm);
             return (
               <span
                 key={`${word}-${idx}`}
-                style={{ animationDelay: `${idx * 35}ms` }}
-                className={`animate-fade-slide rounded-full px-3 py-1 text-xs transition-all duration-500 ${
+                style={{ animationDelay: `${idx * 40}ms` }}
+                className={`animate-fade-slide rounded-full px-3.5 py-1.5 text-xs ${
                   kept
                     ? "border border-[#141413] bg-white font-medium text-[#141413]"
-                    : "border border-transparent bg-transparent text-[#a1a1aa] line-through opacity-50"
+                    : "border border-transparent bg-transparent text-[#a1a1aa] line-through opacity-45"
                 }`}
               >
                 {word}
@@ -296,20 +301,23 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
             );
           })}
         </div>
+
+        <div className="font-mono text-[10px] text-[#8c8c86]">
+          Negations (not, no, never) preserved for polarity classification.
+        </div>
       </div>
     );
   }
 
   if (stage === "features") {
-    const entries = Object.entries(telemetry.features?.tfidf ?? {});
+    const entries = Object.entries(telemetry.features?.tfidf ?? {}).slice(0, 5);
     return (
-      <div key="features" className="animate-fade-slide grid gap-6 md:grid-cols-12">
-        {/* Matrix Heatmap Grid */}
-        <div className="rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 md:col-span-5">
-          <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+      <div key="features" className="animate-fade-slide grid h-full gap-6 md:grid-cols-12">
+        <div className="flex flex-col justify-between rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 md:col-span-5">
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
             Sparse TF-IDF Matrix
           </div>
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-5 gap-2 py-2">
             {Array.from({ length: 20 }).map((_, idx) => {
               const weight = entries[idx % Math.max(1, entries.length)]?.[1] ?? 0.08;
               const active = idx % 3 === 0 || idx % 5 === 1;
@@ -317,7 +325,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
                 <div
                   key={idx}
                   style={{
-                    animationDelay: `${idx * 25}ms`,
+                    animationDelay: `${idx * 30}ms`,
                     opacity: active ? Math.min(0.95, 0.25 + Number(weight) * 1.4) : 0.08,
                   }}
                   className="animate-fade-slide aspect-square rounded-lg bg-[#141413]"
@@ -325,27 +333,29 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
               );
             })}
           </div>
-          <div className="mt-4 font-mono text-[11px] text-[#71717a]">
+          <div className="font-mono text-[11px] text-[#71717a]">
             {telemetry.features?.vocab_size ?? "—"} active unigrams + bigrams
           </div>
         </div>
 
-        {/* Weighted Terms */}
-        <div className="rounded-3xl border border-[#e5e5e1] bg-white p-7 space-y-3.5 md:col-span-7">
+        <div className="flex flex-col justify-center rounded-3xl border border-[#e5e5e1] bg-white p-7 space-y-3.5 md:col-span-7">
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
             Discriminative Feature Weights
           </div>
           {entries.map(([term, weight], idx) => (
             <div
               key={term}
-              style={{ animationDelay: `${idx * 70}ms` }}
+              style={{ animationDelay: `${idx * 80}ms` }}
               className="animate-fade-slide flex items-center gap-4 text-xs"
             >
               <span className="w-28 truncate font-medium text-[#141413]">{term}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#f0f0ec]">
                 <div
-                  className="h-full rounded-full bg-[#141413] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  style={{ width: `${Math.min(100, Math.round(Number(weight) * 180))}%` }}
+                  className="animate-bar-grow h-full rounded-full bg-[#141413]"
+                  style={{
+                    width: `${Math.min(100, Math.round(Number(weight) * 180))}%`,
+                    animationDelay: `${idx * 80}ms`,
+                  }}
                 />
               </div>
               <span className="w-12 text-right font-mono text-[#52524e]">
@@ -365,19 +375,19 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
     const total = Math.max(1, pos + neu + neg);
 
     return (
-      <div key="sentiment" className="animate-fade-slide space-y-5">
+      <div key="sentiment" className="animate-fade-slide flex h-full flex-col justify-center space-y-6">
         <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#f0f0ec]">
           <div
-            className="bg-emerald-500 transition-[width] duration-700 ease-out"
+            className="animate-bar-grow bg-emerald-500"
             style={{ width: `${(pos / total) * 100}%` }}
           />
           <div
-            className="bg-amber-400 transition-[width] duration-700 ease-out"
-            style={{ width: `${(neu / total) * 100}%` }}
+            className="animate-bar-grow bg-amber-400"
+            style={{ width: `${(neu / total) * 100}%`, animationDelay: "120ms" }}
           />
           <div
-            className="bg-rose-500 transition-[width] duration-700 ease-out"
-            style={{ width: `${(neg / total) * 100}%` }}
+            className="animate-bar-grow bg-rose-500"
+            style={{ width: `${(neg / total) * 100}%`, animationDelay: "240ms" }}
           />
         </div>
 
@@ -389,14 +399,14 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
           ].map((item, idx) => (
             <div
               key={item.label}
-              style={{ animationDelay: `${idx * 90}ms` }}
-              className="animate-fade-slide rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-6"
+              style={{ animationDelay: `${idx * 100}ms` }}
+              className="animate-fade-slide rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7"
             >
               <div className="flex items-center gap-2 text-xs text-[#71717a]">
                 <span className={`h-2 w-2 rounded-full ${item.dot}`} />
                 <span>{item.label}</span>
               </div>
-              <div className="mt-4 text-5xl font-light tracking-tight text-[#141413]">
+              <div className="mt-5 text-5xl font-light tracking-tight text-[#141413]">
                 {item.val}
               </div>
             </div>
@@ -406,26 +416,24 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
     );
   }
 
-  // Stage 6: Topics Orbit Constellation
+  // Stage 6: Topics Constellation
   const labels = telemetry.topics?.labels ?? ["Fitting SVD...", "Sampling LDA..."];
   return (
     <div
       key="topics"
-      className="animate-fade-slide relative flex flex-col items-center justify-center rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-8 text-center"
+      className="animate-fade-slide relative flex h-full flex-col items-center justify-center rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-8 text-center"
     >
-      <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-[#141413] bg-white font-mono text-[10px] font-semibold tracking-wider text-[#141413]">
+      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#141413] bg-white font-mono text-[10px] font-semibold tracking-wider text-[#141413] shadow-sm">
         SVD·LDA
       </div>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex max-w-2xl flex-wrap justify-center gap-3">
         {labels.map((lbl, idx) => (
           <span
             key={idx}
-            style={{ animationDelay: `${idx * 90}ms` }}
-            className="animate-fade-slide animate-float-gentle rounded-full border border-[#e5e5e1] bg-white px-5 py-2 text-xs font-medium text-[#141413] shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+            style={{ animationDelay: `${idx * 100}ms` }}
+            className="animate-fade-slide animate-float-gentle rounded-full border border-[#e5e5e1] bg-white px-5 py-2.5 text-xs font-medium text-[#141413] shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
           >
-            <span className="mr-2 font-mono text-[10px] text-[#a1a1aa]">
-              0{idx + 1}
-            </span>
+            <span className="mr-2 font-mono text-[10px] text-[#a1a1aa]">0{idx + 1}</span>
             {lbl}
           </span>
         ))}
@@ -446,9 +454,9 @@ export function PipelineLoader({
   const headline = STAGE_HEADLINES[telemetry.activeStage] ?? STAGE_HEADLINES.html;
 
   return (
-    <section className="animate-blur-soft rounded-3xl border border-[#e5e5e1] bg-white p-7 sm:p-12 space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div key={telemetry.activeStage} className="animate-fade-slide space-y-2 max-w-xl">
+    <section className="animate-blur-soft rounded-3xl border border-[#e5e5e1] bg-white p-7 sm:p-12 space-y-8">
+      <div className="flex min-h-[108px] flex-wrap items-end justify-between gap-6">
+        <div key={telemetry.activeStage} className="animate-fade-slide max-w-xl space-y-2">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8c8c86]">
             Architecture Stream
           </p>
@@ -459,14 +467,17 @@ export function PipelineLoader({
           <p className="pt-1 text-xs leading-relaxed text-[#71717a]">{headline.sub}</p>
         </div>
 
-        <div className="text-5xl font-light tracking-tight text-[#141413] tabular-nums sm:text-7xl">
+        <div className="text-5xl font-light tracking-tight tabular-nums text-[#141413] sm:text-7xl">
           {progress}%
         </div>
       </div>
 
       <ArchitectureSignalRail stages={stages} />
 
-      <StageVisualBody telemetry={telemetry} />
+      {/* Fixed-height canvas so transitions never jump or resize */}
+      <div className="min-h-[340px] md:h-[340px]">
+        <StageVisualBody telemetry={telemetry} />
+      </div>
     </section>
   );
 }

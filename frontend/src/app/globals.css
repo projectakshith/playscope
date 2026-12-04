@@ -34,8 +34,8 @@ h1, h2, h3, h4, h5 {
 @keyframes fadeSlideUp {
   0% {
     opacity: 0;
-    filter: blur(8px);
-    transform: translateY(10px) scale(0.985);
+    filter: blur(10px);
+    transform: translateY(12px) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -44,16 +44,31 @@ h1, h2, h3, h4, h5 {
   }
 }
 
+@keyframes barGrow {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
 .animate-fade-slide {
   opacity: 0;
   will-change: transform, opacity, filter;
-  animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-blur-soft {
   opacity: 0;
   will-change: opacity, filter;
-  animation: fadeSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeSlideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-bar-grow {
+  transform-origin: left;
+  will-change: transform;
+  animation: barGrow 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes floatGentle {

@@ -242,7 +242,7 @@ export default function HomePage() {
 
         {/* Analysis Results */}
         {!loading && result && (
-          <div className="space-y-14 pb-16 pt-4">
+          <div className="animate-blur-soft space-y-14 pb-16 pt-4">
             <AppHeader app={result.app} />
             <EdaSection eda={result.eda} />
             <SentimentSection
