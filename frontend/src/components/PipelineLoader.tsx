@@ -440,7 +440,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
           <span
             key={idx}
             style={{ animationDelay: `${idx * 100}ms` }}
-            className="animate-fade-slide animate-float-gentle rounded-full border border-[#e5e5e1] bg-white px-5 py-2.5 text-xs font-medium text-[#141413] shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+            className="animate-fade-slide rounded-full border border-[#e5e5e1] bg-white px-5 py-2.5 text-xs font-medium text-[#141413] shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
           >
             <span className="mr-2 font-mono text-[10px] text-[#a1a1aa]">0{idx + 1}</span>
             {lbl}

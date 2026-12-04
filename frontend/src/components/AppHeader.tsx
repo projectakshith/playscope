@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import type { AppInfo } from "@/types/analysis";
 
 export function AppHeader({ app }: { app: AppInfo }) {
+  const [imgFailed, setImgFailed] = useState(false);
   return (
     <section className="grid gap-4 md:grid-cols-12">
       {/* Left Clean Split Panel */}
@@ -46,11 +47,13 @@ export function AppHeader({ app }: { app: AppInfo }) {
       {/* Right Accent Metric Panel */}
       <div className="flex flex-col justify-between rounded-3xl bg-[#141413] p-7 sm:p-9 text-white md:col-span-5">
         <div className="flex items-center justify-between">
-          {app.icon ? (
+          {app.icon && !imgFailed ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={app.icon}
               alt={app.title}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
               className="h-14 w-14 rounded-2xl border border-white/15 object-cover"
             />
           ) : (

@@ -200,15 +200,18 @@ def run_analysis_pipeline_stream(request: AnalyzeRequest) -> Iterator[str]:
 
             emit("eda", "active", "Cleaning text, preserving negations & deduplicating...", 62)
             eda_summary, records = compute_eda(raw_reviews)
-            sample_rec = next((r for r in records if len(r["cleaned_content"].split()) >= 3), records[0] if records else None)
+            sample_rec = next(
+                (r for r in records if 10 <= len(r["content"].split()) <= 24 and len(r["cleaned_content"].split()) >= 5),
+                next((r for r in records if len(r["cleaned_content"].split()) >= 4), records[0] if records else None),
+            )
             emit(
                 "eda",
                 "done",
                 f"{eda_summary.unique_non_empty_count} unique reviews ({eda_summary.duplicate_count} duplicates filtered)",
                 70,
                 visual={
-                    "raw_sample": sample_rec["content"][:120] if sample_rec else "",
-                    "cleaned_sample": sample_rec["cleaned_content"][:120] if sample_rec else "",
+                    "raw_sample": sample_rec["content"][:160] if sample_rec else "",
+                    "cleaned_sample": sample_rec["cleaned_content"][:160] if sample_rec else "",
                     "unique": eda_summary.unique_non_empty_count,
                     "duplicates": eda_summary.duplicate_count,
                 },
