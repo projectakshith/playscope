@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
+import { PixelTagIcon } from "@/components/PixelIcons";
 import type { TopicItem, TopicModellingResult } from "@/types/analysis";
+
+const TOPIC_COLORS = [
+  "bg-[#141413]",
+  "bg-blue-600",
+  "bg-violet-600",
+  "bg-emerald-600",
+  "bg-amber-500",
+];
 
 function TopicCard({ topic }: { topic: TopicItem }) {
   const pos = topic.sentiment_prevalence.Positive ?? 0;
@@ -15,7 +24,11 @@ function TopicCard({ topic }: { topic: TopicItem }) {
     <div className="flex flex-col justify-between rounded-3xl border border-[#e5e5e1] bg-white p-6 sm:p-7 space-y-5">
       {/* Top Row: Circular Index + Topic Label */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#141413] font-mono text-xs font-medium text-white">
+        <div
+          className={`flex h-9 w-9 items-center justify-center rounded-full font-mono text-xs font-medium text-white ${
+            TOPIC_COLORS[(topic.topic_id - 1) % TOPIC_COLORS.length]
+          }`}
+        >
           {String(topic.topic_id).padStart(2, "0")}
         </div>
         <span className="rounded-full border border-[#e5e5e1] bg-[#fafaf8] px-3.5 py-1 text-[11px] font-medium text-[#141413]">
@@ -95,8 +108,8 @@ export function TopicsSection({ topics }: { topics: TopicModellingResult }) {
           <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8c8c86]">
             003 · DISCOVERED THEMES
           </p>
-          <h3 className="text-3xl font-semibold tracking-tight text-[#141413]">
-            What Users <span className="font-normal text-[#8c8c86]">Actually</span> Say
+          <h3 className="text-3xl font-semibold lowercase tracking-tight text-[#141413]">
+            what users <PixelTagIcon /> <span className="font-normal text-[#8c8c86]">actually</span> say
           </h3>
         </div>
 

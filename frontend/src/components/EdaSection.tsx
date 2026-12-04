@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { PixelChartIcon } from "@/components/PixelIcons";
 import type { CountBin, EdaSummary } from "@/types/analysis";
 
 function MinimalDistributionCard({
@@ -54,8 +55,8 @@ export function EdaSection({ eda }: { eda: EdaSummary }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <span className="font-mono text-[11px] uppercase tracking-widest text-[#a1a1aa]">001</span>
-          <h3 className="text-2xl font-semibold tracking-tight text-[#111111]">
-            Exploratory <span className="text-[#a1a1aa]">Data Analysis</span>
+          <h3 className="text-2xl font-semibold lowercase tracking-tight text-[#111111]">
+            exploratory <PixelChartIcon /> <span className="text-[#a1a1aa]">data analysis</span>
           </h3>
         </div>
         <span className="font-mono text-xs text-[#71717a]">
@@ -100,17 +101,17 @@ export function EdaSection({ eda }: { eda: EdaSummary }) {
         <MinimalDistributionCard
           title="Rating Distribution"
           items={eda.rating_distribution}
-          accentColor="#111111"
+          accentColor="#f59e0b"
         />
         <MinimalDistributionCard
           title="Review Length (Words)"
           items={eda.length_distribution}
-          accentColor="#52525b"
+          accentColor="#2563eb"
         />
         <MinimalDistributionCard
           title="Detected Languages"
           items={eda.language_distribution}
-          accentColor="#71717a"
+          accentColor="#16a34a"
         />
       </div>
 
@@ -132,7 +133,7 @@ export function EdaSection({ eda }: { eda: EdaSummary }) {
                   </span>
                   <div className="flex h-24 w-full items-end justify-center">
                     <div
-                      className="w-full max-w-[22px] rounded-t-md bg-[#111111] opacity-80 transition group-hover:opacity-100"
+                      className="w-full max-w-[22px] rounded-t-md bg-[#111111] opacity-80 transition group-hover:bg-[#2563eb] group-hover:opacity-100"
                       style={{ height: `${heightPct}%` }}
                       title={`${bucket.date}: ${bucket.count} reviews (avg ${bucket.avg_rating ?? "N/A"} ★)`}
                     />
@@ -173,9 +174,9 @@ export function EdaSection({ eda }: { eda: EdaSummary }) {
               eda.top_bigrams.map((t) => (
                 <span
                   key={t.term}
-                  className="rounded-full border border-[#e4e4e0] bg-white px-3 py-1 text-xs font-medium text-[#111111]"
+                  className="rounded-full border border-violet-200 bg-violet-50/70 px-3 py-1 text-xs font-medium text-violet-950"
                 >
-                  {t.term} <span className="font-mono text-[11px] text-[#a1a1aa]">{t.count}</span>
+                  {t.term} <span className="font-mono text-[11px] text-violet-500">{t.count}</span>
                 </span>
               ))
             ) : (

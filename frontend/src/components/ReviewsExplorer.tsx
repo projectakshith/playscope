@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { PixelListIcon } from "@/components/PixelIcons";
 import type { AnalyzeResponse } from "@/types/analysis";
 
 function downloadBlob(content: string, filename: string, mimeType: string) {
@@ -78,8 +79,8 @@ export function ReviewsExplorer({ data }: { data: AnalyzeResponse }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="font-mono text-[11px] uppercase tracking-widest text-[#a1a1aa]">004</span>
-          <h3 className="text-2xl font-semibold tracking-tight text-[#111111]">
-            Analyzed <span className="text-[#a1a1aa]">Reviews &amp; Export</span>
+          <h3 className="text-2xl font-semibold lowercase tracking-tight text-[#111111]">
+            analyzed <PixelListIcon /> <span className="text-[#a1a1aa]">reviews &amp; export</span>
           </h3>
         </div>
 

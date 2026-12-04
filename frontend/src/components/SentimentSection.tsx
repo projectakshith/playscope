@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { PixelGridIcon } from "@/components/PixelIcons";
 import type { FeatureComparison, SentimentBreakdown, TrainingReport } from "@/types/analysis";
 
 export function SentimentSection({
@@ -20,8 +21,8 @@ export function SentimentSection({
     <section id="sentiment" className="space-y-6 pt-2">
       <div>
         <span className="font-mono text-[11px] uppercase tracking-widest text-[#a1a1aa]">002</span>
-        <h3 className="text-2xl font-semibold tracking-tight text-[#111111]">
-          Feature Extraction &amp; <span className="text-[#a1a1aa]">Sentiment Model</span>
+        <h3 className="text-2xl font-semibold lowercase tracking-tight text-[#111111]">
+          feature extraction &amp; <PixelGridIcon /> <span className="text-[#a1a1aa]">sentiment model</span>
         </h3>
       </div>
 
@@ -161,7 +162,7 @@ export function SentimentSection({
                   {Object.entries(currentSample.tfidf_top_terms).map(([term, val]) => (
                     <span
                       key={term}
-                      className="rounded-full border border-[#e4e4e0] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#111111]"
+                      className="rounded-full border border-violet-200 bg-violet-50/70 px-2.5 py-0.5 font-mono text-[11px] text-violet-950"
                     >
                       {term}: {val}
                     </span>
