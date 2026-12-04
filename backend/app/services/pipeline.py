@@ -111,33 +111,69 @@ def run_analysis_pipeline_stream(request: AnalyzeRequest) -> Iterator[str]:
     """Stream NDJSON progress events through each real NLP stage."""
     event_q: queue.Queue[str | None] = queue.Queue()
 
-    def emit(stage: str, status: str, detail: str, progress: int, payload: dict | None = None) -> None:
+    def emit(
+        stage: str,
+        status: str,
+        detail: str,
+        progress: int,
+        payload: dict | None = None,
+        visual: dict | None = None,
+    ) -> None:
         msg: dict = {
             "stage": stage,
             "status": status,
             "detail": detail,
             "progress": progress,
         }
+        if visual is not None:
+            msg["visual"] = visual
         if payload is not None:
             msg["payload"] = payload
         event_q.put(json.dumps(msg) + "\n")
 
     def worker() -> None:
         try:
-            emit("html", "active", f"Fetching Play Store HTML for '{request.query}'...", 10)
+            emit(
+                "html",
+                "active",
+                f"Fetching Play Store HTML for '{request.query}'...",
+                10,
+                visual={"query": request.query, "phase": "fetching"},
+            )
             app_info = resolve_app(request.query, lang=request.lang, country=request.country)
             emit(
                 "html",
                 "done",
                 f"Parsed lxml DOM → {app_info.title} ({app_info.app_id}) · {app_info.score or 'N/A'}★",
                 22,
+                visual={
+                    "query": request.query,
+                    "phase": "parsed",
+                    "title": app_info.title,
+                    "app_id": app_info.app_id,
+                    "score": app_info.score,
+                    "installs": app_info.installs,
+                    "genre": app_info.genre,
+                },
             )
 
-            emit("scrape", "active", f"Extracting up to {request.review_count} reviews via batchexecute...", 28)
+            emit(
+                "scrape",
+                "active",
+                f"Extracting up to {request.review_count} reviews via batchexecute...",
+                28,
+                visual={"collected": 0, "total": request.review_count, "snippets": []},
+            )
 
-            def on_batch(cur: int, total: int) -> None:
+            def on_batch(cur: int, total: int, snippets: list[str]) -> None:
                 pct = 28 + int(24 * (cur / max(1, total)))
-                emit("scrape", "active", f"Extracted {cur} / {total} reviews from Play Store...", pct)
+                emit(
+                    "scrape",
+                    "active",
+                    f"Extracted {cur} / {total} reviews from Play Store...",
+                    pct,
+                    visual={"collected": cur, "total": total, "snippets": snippets},
+                )
 
             raw_reviews = fetch_reviews(
                 app_id=app_info.app_id,
@@ -152,19 +188,37 @@ def run_analysis_pipeline_stream(request: AnalyzeRequest) -> Iterator[str]:
                 )
             emit("scrape", "done", f"Extracted {len(raw_reviews)} raw reviews", 54)
 
-            emit("eda", "active", "Cleaning text, preserving negations, detecting languages & deduplicating...", 62)
+            emit("eda", "active", "Cleaning text, preserving negations & deduplicating...", 62)
             eda_summary, records = compute_eda(raw_reviews)
+            sample_rec = next((r for r in records if len(r["cleaned_content"].split()) >= 3), records[0] if records else None)
             emit(
                 "eda",
                 "done",
                 f"{eda_summary.unique_non_empty_count} unique reviews ({eda_summary.duplicate_count} duplicates filtered)",
                 70,
+                visual={
+                    "raw_sample": sample_rec["content"][:120] if sample_rec else "",
+                    "cleaned_sample": sample_rec["cleaned_content"][:120] if sample_rec else "",
+                    "unique": eda_summary.unique_non_empty_count,
+                    "duplicates": eda_summary.duplicate_count,
+                },
             )
 
-            emit("features", "active", "Building BoW (CountVectorizer) & L2-normalized TF-IDF matrices...", 76)
+            emit("features", "active", "Building BoW (CountVectorizer) & TF-IDF matrices...", 76)
             feature_comparison = inspect_feature_representations(records)
-            vocab_sz = feature_comparison.samples[0].bow_vocab_size if feature_comparison.samples else 0
-            emit("features", "done", f"Extracted unigram + bigram vectors ({vocab_sz} terms)", 82)
+            first_sample = feature_comparison.samples[0] if feature_comparison.samples else None
+            vocab_sz = first_sample.bow_vocab_size if first_sample else 0
+            emit(
+                "features",
+                "done",
+                f"Extracted unigram + bigram vectors ({vocab_sz} terms)",
+                82,
+                visual={
+                    "bow": dict(list(first_sample.bow_non_zero_terms.items())[:5]) if first_sample else {},
+                    "tfidf": dict(list(first_sample.tfidf_top_terms.items())[:5]) if first_sample else {},
+                    "vocab_size": vocab_sz,
+                },
+            )
 
             emit("sentiment", "active", "Running saved Logistic Regression + TF-IDF classifier...", 86)
             sentiments, sentiment_breakdown, training_report = predict_sentiment(records)
@@ -173,6 +227,11 @@ def run_analysis_pipeline_stream(request: AnalyzeRequest) -> Iterator[str]:
                 "done",
                 f"Classified {sentiment_breakdown.positive} Pos · {sentiment_breakdown.neutral} Neu · {sentiment_breakdown.negative} Neg",
                 92,
+                visual={
+                    "positive": sentiment_breakdown.positive,
+                    "neutral": sentiment_breakdown.neutral,
+                    "negative": sentiment_breakdown.negative,
+                },
             )
 
             emit("topics", "active", f"Fitting LSA (TruncatedSVD) & LDA ({request.n_topics} topics)...", 95)
@@ -181,7 +240,13 @@ def run_analysis_pipeline_stream(request: AnalyzeRequest) -> Iterator[str]:
                 sentiments=sentiments,
                 n_topics=request.n_topics,
             )
-            emit("topics", "done", f"Discovered {topics_result.n_topics} LSA & LDA topic clusters", 99)
+            emit(
+                "topics",
+                "done",
+                f"Discovered {topics_result.n_topics} LSA & LDA topic clusters",
+                99,
+                visual={"labels": [t.suggested_label for t in topics_result.lda_topics[:5]]},
+            )
 
             result = _build_response(
                 request,

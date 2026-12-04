@@ -240,15 +240,19 @@ def fetch_reviews(
             if not raw_entries:
                 break
 
+            batch_snippets: list[str] = []
             for entry in raw_entries:
                 parsed = _parse_review_entry(entry)
                 if parsed is not None:
                     collected.append(parsed)
+                    if len(batch_snippets) < 3:
+                        txt = parsed["content"].strip()
+                        batch_snippets.append(txt[:90] + ("..." if len(txt) > 90 else ""))
                     if len(collected) >= count:
                         break
 
             if on_batch is not None:
-                on_batch(len(collected), count)
+                on_batch(len(collected), count, batch_snippets)
 
             next_token = _safe_get(payload, 1, -1)
             if not isinstance(next_token, str) or not next_token or next_token == continuation_token:
