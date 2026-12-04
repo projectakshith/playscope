@@ -9,7 +9,7 @@ import {
   IconSentiment,
   IconTopics,
 } from "@/components/PipelineIcons";
-import { PipelineLoader, type StageState } from "@/components/PipelineLoader";
+import { PipelineLoader, type StageState, type VisualTelemetry } from "@/components/PipelineLoader";
 import { ReviewsExplorer } from "@/components/ReviewsExplorer";
 import { SearchForm } from "@/components/SearchForm";
 import { SentimentSection } from "@/components/SentimentSection";
@@ -60,6 +60,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [stages, setStages] = useState<StageState[]>(INITIAL_STAGES);
+  const [telemetry, setTelemetry] = useState<VisualTelemetry>({ activeStage: "html" });
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
 
@@ -69,6 +70,7 @@ export default function HomePage() {
     setLoading(true);
     setError(null);
     setProgress(4);
+    setTelemetry({ activeStage: "html" });
     setStages(INITIAL_STAGES.map((s) => ({ ...s, status: "pending", detail: "Queued..." })));
 
     try {
@@ -88,6 +90,15 @@ export default function HomePage() {
                 : s
             )
           );
+          if (ev.visual) {
+            setTelemetry((prev) => ({
+              ...prev,
+              activeStage: ev.stage,
+              [ev.stage]: ev.visual,
+            }));
+          } else {
+            setTelemetry((prev) => ({ ...prev, activeStage: ev.stage }));
+          }
         }
       );
       setResult(data);
@@ -182,7 +193,7 @@ export default function HomePage() {
 
         {loading && (
           <div className="my-6">
-            <PipelineLoader stages={stages} progress={progress} />
+            <PipelineLoader stages={stages} progress={progress} telemetry={telemetry} />
           </div>
         )}
 

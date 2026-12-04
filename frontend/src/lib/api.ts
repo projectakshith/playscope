@@ -7,6 +7,7 @@ export interface PipelineProgressEvent {
   status: "active" | "done" | "error";
   detail: string;
   progress: number;
+  visual?: Record<string, unknown>;
   payload?: AnalyzeResponse;
 }
 
