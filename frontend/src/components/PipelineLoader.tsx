@@ -14,6 +14,7 @@ export interface VisualTelemetry {
   activeStage: string;
   html?: {
     query?: string;
+    url?: string;
     phase?: string;
     title?: string;
     app_id?: string;
@@ -139,7 +140,8 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
 
   if (stage === "html") {
     const title = telemetry.html?.title ?? telemetry.html?.query ?? "Resolving...";
-    const appId = telemetry.html?.app_id ?? "com.google.play";
+    const targetUrl = telemetry.html?.url ?? "https://play.google.com/store/...";
+    const appId = telemetry.html?.app_id ?? "parsing package id...";
     const score = telemetry.html?.score ? `${telemetry.html.score} ★` : "—";
     const installs = telemetry.html?.installs ?? "—";
     const genre = telemetry.html?.genre ?? "App";
@@ -148,9 +150,12 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
       <div key="html" className="animate-fade-slide grid h-full gap-6 md:grid-cols-12">
         {/* Indented HTML DOM Tree */}
         <div className="flex flex-col justify-center rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 font-mono text-xs md:col-span-7">
-          <div className="mb-4 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-            <span>Document Object Model</span>
+          <div className="mb-3 flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+            <span>Target URL</span>
             <span>lxml.html.fromstring()</span>
+          </div>
+          <div className="mb-4 truncate rounded-full border border-[#e5e5e1] bg-white px-3.5 py-1.5 text-[11px] text-[#52524e]">
+            GET {targetUrl}
           </div>
 
           <div className="space-y-2 text-[#a1a1aa]">
@@ -417,7 +422,11 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
   }
 
   // Stage 6: Topics Constellation
-  const labels = telemetry.topics?.labels ?? ["Fitting SVD...", "Sampling LDA..."];
+  const rawLabels = telemetry.topics?.labels;
+  const labels =
+    rawLabels && rawLabels.length > 0
+      ? rawLabels
+      : ["TruncatedSVD (LSA)", "Latent Dirichlet Allocation", "Extracting Top Terms"];
   return (
     <div
       key="topics"

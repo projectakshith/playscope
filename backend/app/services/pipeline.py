@@ -133,12 +133,21 @@ def run_analysis_pipeline_stream(request: AnalyzeRequest) -> Iterator[str]:
 
     def worker() -> None:
         try:
+            from urllib.parse import quote_plus
+            from app.services.scraper import extract_app_id_from_input
+
+            direct_id = extract_app_id_from_input(request.query)
+            target_url = (
+                f"https://play.google.com/store/apps/details?id={direct_id}&hl={request.lang}&gl={request.country}"
+                if direct_id
+                else f"https://play.google.com/store/search?q={quote_plus(request.query)}&c=apps&hl={request.lang}&gl={request.country}"
+            )
             emit(
                 "html",
                 "active",
-                f"Fetching Play Store HTML for '{request.query}'...",
+                f"GET {target_url}",
                 10,
-                visual={"query": request.query, "phase": "fetching"},
+                visual={"query": request.query, "url": target_url, "phase": "fetching"},
             )
             app_info = resolve_app(request.query, lang=request.lang, country=request.country)
             emit(
@@ -148,6 +157,7 @@ def run_analysis_pipeline_stream(request: AnalyzeRequest) -> Iterator[str]:
                 22,
                 visual={
                     "query": request.query,
+                    "url": app_info.url or target_url,
                     "phase": "parsed",
                     "title": app_info.title,
                     "app_id": app_info.app_id,
