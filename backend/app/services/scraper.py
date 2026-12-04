@@ -201,6 +201,7 @@ def fetch_reviews(
     count: int = 250,
     lang: str = "en",
     country: str = "us",
+    on_batch: Any = None,
 ) -> list[dict[str, Any]]:
     """Fetch up to `count` paginated reviews directly from Play Store batchexecute RPC."""
     rpc_url = f"https://play.google.com/_/PlayStoreUi/data/batchexecute?rpcids=UsvDTd&hl={lang}&gl={country}"
@@ -245,6 +246,9 @@ def fetch_reviews(
                     collected.append(parsed)
                     if len(collected) >= count:
                         break
+
+            if on_batch is not None:
+                on_batch(len(collected), count)
 
             next_token = _safe_get(payload, 1, -1)
             if not isinstance(next_token, str) or not next_token or next_token == continuation_token:

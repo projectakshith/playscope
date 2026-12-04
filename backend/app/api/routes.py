@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import StreamingResponse
 
 from app.schemas.models import AnalyzeRequest, AnalyzeResponse, SearchAppResult, TrainingReport
-from app.services.pipeline import run_analysis_pipeline
+from app.services.pipeline import run_analysis_pipeline, run_analysis_pipeline_stream
 from app.services.scraper import search_apps
 from app.services.sentiment import load_sentiment_bundle
 
@@ -54,3 +55,12 @@ def analyze_app_reviews(payload: AnalyzeRequest) -> AnalyzeResponse:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Analysis pipeline failed: {exc}") from exc
+
+
+@router.post("/analyze/stream")
+def analyze_app_reviews_stream(payload: AnalyzeRequest) -> StreamingResponse:
+    """Stream real-time NDJSON pipeline stage progress followed by the full AnalyzeResponse."""
+    return StreamingResponse(
+        run_analysis_pipeline_stream(payload),
+        media_type="application/x-ndjson",
+    )
