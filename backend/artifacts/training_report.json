@@ -1,0 +1,209 @@
+{
+  "dataset_size": 3012,
+  "train_size": 2409,
+  "test_size": 603,
+  "apps_used": [
+    "Minecraft (500)",
+    "Instagram (500)",
+    "Spotify (500)",
+    "WhatsApp (500)",
+    "Google Maps (500)",
+    "Duolingo (500)",
+    "Geometry Dash Lite (500)",
+    "Discord (500)"
+  ],
+  "weak_label_note": "Training labels are weak proxies derived from star ratings (1-2: Negative, 3: Neutral, 4-5: Positive). Star ratings can diverge from text sentiment (e.g., 5-star reviews reporting bugs or 3-star mixed feedback).",
+  "manual_eval_note": "A manually annotated subset of real app reviews is evaluated separately to verify generalization beyond noisy star proxies.",
+  "manual_eval_subset_size": 15,
+  "manual_eval_macro_f1": 0.4786,
+  "selected_model": "Logistic Regression",
+  "selected_vectorizer": "TF-IDF",
+  "comparisons": [
+    {
+      "model_name": "Logistic Regression",
+      "vectorizer": "TF-IDF",
+      "accuracy": 0.7811,
+      "precision_macro": 0.556,
+      "recall_macro": 0.5648,
+      "macro_f1": 0.5569,
+      "confusion_matrix": [
+        [
+          125,
+          5,
+          35
+        ],
+        [
+          22,
+          3,
+          10
+        ],
+        [
+          46,
+          14,
+          343
+        ]
+      ],
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "is_selected": true
+    },
+    {
+      "model_name": "Linear SVM",
+      "vectorizer": "TF-IDF",
+      "accuracy": 0.801,
+      "precision_macro": 0.5959,
+      "recall_macro": 0.5466,
+      "macro_f1": 0.5415,
+      "confusion_matrix": [
+        [
+          116,
+          1,
+          48
+        ],
+        [
+          18,
+          1,
+          16
+        ],
+        [
+          35,
+          2,
+          366
+        ]
+      ],
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "is_selected": false
+    },
+    {
+      "model_name": "Linear SVM",
+      "vectorizer": "BoW",
+      "accuracy": 0.7894,
+      "precision_macro": 0.5778,
+      "recall_macro": 0.528,
+      "macro_f1": 0.5405,
+      "confusion_matrix": [
+        [
+          98,
+          3,
+          64
+        ],
+        [
+          11,
+          2,
+          22
+        ],
+        [
+          19,
+          8,
+          376
+        ]
+      ],
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "is_selected": false
+    },
+    {
+      "model_name": "Logistic Regression",
+      "vectorizer": "BoW",
+      "accuracy": 0.7778,
+      "precision_macro": 0.5391,
+      "recall_macro": 0.5207,
+      "macro_f1": 0.5269,
+      "confusion_matrix": [
+        [
+          104,
+          4,
+          57
+        ],
+        [
+          13,
+          1,
+          21
+        ],
+        [
+          22,
+          17,
+          364
+        ]
+      ],
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "is_selected": false
+    },
+    {
+      "model_name": "Multinomial Naive Bayes",
+      "vectorizer": "BoW",
+      "accuracy": 0.7496,
+      "precision_macro": 0.4814,
+      "recall_macro": 0.523,
+      "macro_f1": 0.4981,
+      "confusion_matrix": [
+        [
+          125,
+          3,
+          37
+        ],
+        [
+          20,
+          0,
+          15
+        ],
+        [
+          70,
+          6,
+          327
+        ]
+      ],
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "is_selected": false
+    },
+    {
+      "model_name": "Multinomial Naive Bayes",
+      "vectorizer": "TF-IDF",
+      "accuracy": 0.7562,
+      "precision_macro": 0.4796,
+      "recall_macro": 0.5191,
+      "macro_f1": 0.4972,
+      "confusion_matrix": [
+        [
+          119,
+          0,
+          46
+        ],
+        [
+          20,
+          0,
+          15
+        ],
+        [
+          62,
+          4,
+          337
+        ]
+      ],
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "is_selected": false
+    }
+  ]
+}
