@@ -108,7 +108,7 @@ export default function HomePage() {
             setTelemetry((prev) => ({ ...prev, activeStage: ev.stage }));
           }
           // Give each visual stage enough dwell time to be smoothly read
-          const dwellMs = ev.status === "done" ? 850 : 250;
+          const dwellMs = ev.status === "done" ? 1450 : 350;
           await new Promise((r) => setTimeout(r, dwellMs));
         }
       })();

@@ -141,54 +141,89 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
     const appId = telemetry.html?.app_id ?? "com.google.play";
     const score = telemetry.html?.score ? `${telemetry.html.score} ★` : "—";
     const installs = telemetry.html?.installs ?? "—";
+    const genre = telemetry.html?.genre ?? "App";
 
     return (
-      <div key="html" className="animate-fade-slide grid gap-6 md:grid-cols-12 md:items-center">
-        {/* Wireframe DOM Blueprint */}
-        <div className="rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 md:col-span-7">
-          <div className="mb-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-            <span>HTML Document Tree</span>
-            <span>lxml.html</span>
+      <div key="html" className="animate-fade-slide grid gap-6 md:grid-cols-12 md:items-stretch">
+        {/* Indented HTML DOM Tree */}
+        <div className="rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 font-mono text-xs md:col-span-7">
+          <div className="mb-5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+            <span>Document Object Model</span>
+            <span>lxml.html.fromstring()</span>
           </div>
-          <div className="space-y-3 font-mono text-xs">
-            <div className="animate-fade-slide flex items-center gap-3 rounded-2xl border border-[#e5e5e1] bg-white px-4 py-3">
-              <span className="text-[#a1a1aa]">&lt;h1&gt;</span>
-              <span className="font-sans font-semibold text-[#141413]">{title}</span>
-              <span className="ml-auto text-[#a1a1aa]">&lt;/h1&gt;</span>
-            </div>
-            <div
-              className="animate-fade-slide flex items-center gap-3 rounded-2xl border border-[#e5e5e1] bg-white px-4 py-3"
-              style={{ animationDelay: "120ms" }}
-            >
-              <span className="text-[#a1a1aa]">&lt;meta&gt;</span>
-              <span className="truncate text-[#141413]">{appId}</span>
-              <span className="ml-auto text-[#a1a1aa]">id</span>
-            </div>
-            <div
-              className="animate-fade-slide flex items-center gap-3 rounded-2xl border border-[#e5e5e1] bg-white px-4 py-3"
-              style={{ animationDelay: "240ms" }}
-            >
-              <span className="text-[#a1a1aa]">&lt;ds:5&gt;</span>
-              <span className="text-[#141413]">
-                {score} · {installs}
-              </span>
-              <span className="ml-auto text-[#a1a1aa]">json</span>
+
+          <div className="space-y-2 text-[#a1a1aa]">
+            <div>&lt;html lang=&quot;en&quot;&gt;</div>
+            <div className="border-l border-[#e5e5e1] pl-4 space-y-2">
+              <div>&lt;head&gt;</div>
+              <div
+                className="animate-fade-slide border-l border-[#e5e5e1] pl-4 flex flex-wrap items-center gap-2"
+                style={{ animationDelay: "100ms" }}
+              >
+                <span>&lt;meta property=&quot;app_id&quot;</span>
+                <span className="rounded-full border border-[#e5e5e1] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#141413]">
+                  {appId}
+                </span>
+                <span>/&gt;</span>
+              </div>
+              <div>&lt;body&gt;</div>
+              <div className="border-l border-[#e5e5e1] pl-4 space-y-2.5">
+                <div
+                  className="animate-fade-slide flex flex-wrap items-center gap-2"
+                  style={{ animationDelay: "220ms" }}
+                >
+                  <span>&lt;h1 itemprop=&quot;name&quot;&gt;</span>
+                  <span className="rounded-full border border-[#141413] bg-white px-3 py-0.5 font-sans text-xs font-semibold text-[#141413]">
+                    {title}
+                  </span>
+                  <span>&lt;/h1&gt;</span>
+                </div>
+                <div
+                  className="animate-fade-slide flex flex-wrap items-center gap-2"
+                  style={{ animationDelay: "340ms" }}
+                >
+                  <span>&lt;div itemprop=&quot;genre&quot;&gt;</span>
+                  <span className="rounded-full border border-[#e5e5e1] bg-white px-2.5 py-0.5 font-sans text-[11px] font-medium text-[#141413]">
+                    {genre}
+                  </span>
+                  <span>&lt;/div&gt;</span>
+                </div>
+                <div
+                  className="animate-fade-slide flex flex-wrap items-center gap-2"
+                  style={{ animationDelay: "460ms" }}
+                >
+                  <span>&lt;script key=&quot;ds:5&quot;&gt;</span>
+                  <span className="rounded-full border border-[#e5e5e1] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#141413]">
+                    {score} · {installs}
+                  </span>
+                  <span>&lt;/script&gt;</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Extracted Architectural Card */}
         <div className="animate-float-gentle flex flex-col justify-between rounded-3xl border border-[#141413] bg-white p-7 md:col-span-5">
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-            Resolved Entity
-          </span>
-          <div className="my-6">
-            <div className="text-2xl font-semibold tracking-tight text-[#141413]">{title}</div>
-            <div className="mt-1 font-mono text-xs text-[#8c8c86]">{appId}</div>
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+            <span>Resolved Entity</span>
+            <span>XPath → JSON</span>
           </div>
-          <div className="flex items-center justify-between border-t border-[#f0f0ec] pt-4 text-xs text-[#52524e]">
-            <span>{telemetry.html?.genre ?? "App"}</span>
-            <span className="font-mono font-medium text-[#141413]">{score}</span>
+          <div className="my-8 space-y-1.5">
+            <div className="text-3xl font-semibold leading-tight tracking-tight text-[#141413]">
+              {title}
+            </div>
+            <div className="font-mono text-xs text-[#8c8c86]">{appId}</div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 border-t border-[#f0f0ec] pt-5">
+            <div>
+              <div className="font-mono text-[10px] uppercase text-[#a1a1aa]">Rating</div>
+              <div className="mt-1 text-xl font-light text-[#141413]">{score}</div>
+            </div>
+            <div>
+              <div className="font-mono text-[10px] uppercase text-[#a1a1aa]">Installs</div>
+              <div className="mt-1 text-xl font-light text-[#141413]">{installs}</div>
+            </div>
           </div>
         </div>
       </div>
