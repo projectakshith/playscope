@@ -74,15 +74,23 @@ export default function HomePage() {
     setStages(INITIAL_STAGES.map((s) => ({ ...s, status: "pending", detail: "Queued..." })));
 
     try {
-      const data = await analyzeAppStream(
-        {
-          query: activeQuery,
-          review_count: reviewCount,
-          n_topics: nTopics,
-        },
-        (ev) => {
+      const eventQueue: Array<{
+        stage: string;
+        status: string;
+        detail: string;
+        progress: number;
+        visual?: Record<string, unknown>;
+      }> = [];
+      let streamDone = false;
+
+      const drainPromise = (async () => {
+        while (!streamDone || eventQueue.length > 0) {
+          const ev = eventQueue.shift();
+          if (!ev) {
+            await new Promise((r) => setTimeout(r, 80));
+            continue;
+          }
           setProgress(ev.progress);
-          if (ev.stage === "complete" || ev.stage === "error") return;
           setStages((prev) =>
             prev.map((s) =>
               s.id === ev.stage
@@ -99,8 +107,25 @@ export default function HomePage() {
           } else {
             setTelemetry((prev) => ({ ...prev, activeStage: ev.stage }));
           }
+          // Give each visual stage enough dwell time to be smoothly read
+          const dwellMs = ev.status === "done" ? 850 : 250;
+          await new Promise((r) => setTimeout(r, dwellMs));
+        }
+      })();
+
+      const data = await analyzeAppStream(
+        {
+          query: activeQuery,
+          review_count: reviewCount,
+          n_topics: nTopics,
+        },
+        (ev) => {
+          if (ev.stage === "complete" || ev.stage === "error") return;
+          eventQueue.push(ev);
         }
       );
+      streamDone = true;
+      await drainPromise;
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to analyze reviews.");

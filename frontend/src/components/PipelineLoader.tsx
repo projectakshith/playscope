@@ -48,11 +48,11 @@ export interface VisualTelemetry {
 }
 
 const STAGE_HEADLINES: Record<string, { title: string; muted: string }> = {
-  html: { title: "Fetching & parsing", muted: "the store page." },
-  scrape: { title: "Extracting", muted: "live user reviews." },
-  eda: { title: "Cleaning &", muted: "structuring text." },
+  html: { title: "Fetching & parsing", muted: "Play Store HTML." },
+  scrape: { title: "Extracting", muted: "reviews via RPC." },
+  eda: { title: "Cleaning &", muted: "tokenizing text." },
   features: { title: "Building BoW &", muted: "TF-IDF vectors." },
-  sentiment: { title: "Predicting", muted: "review sentiment." },
+  sentiment: { title: "Classifying", muted: "review sentiment." },
   topics: { title: "Discovering", muted: "latent topics." },
 };
 
@@ -60,32 +60,51 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
   const stage = telemetry.activeStage;
 
   if (stage === "html") {
+    const title = telemetry.html?.title ?? telemetry.html?.query ?? "Resolving app...";
+    const appId = telemetry.html?.app_id ?? "com.play.app";
+    const score = telemetry.html?.score ? `${telemetry.html.score}★` : "—";
+    const installs = telemetry.html?.installs ?? "—";
+
     return (
-      <div key="html" className="animate-fade-slide grid gap-6 md:grid-cols-3">
-        <div className="rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6">
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-            Target Query
+      <div key="html" className="animate-fade-slide grid gap-5 md:grid-cols-12">
+        <div className="rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6 font-mono text-xs leading-loose md:col-span-8">
+          <div className="mb-3 text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+            lxml XPath Extraction
           </div>
-          <div className="mt-4 text-lg font-medium tracking-tight text-[#141413]">
-            {telemetry.html?.title ?? telemetry.html?.query ?? "Resolving..."}
+          <div className="space-y-1.5 text-[#71717a]">
+            <div className="animate-fade-slide">
+              <span>&lt;h1 itemprop=&quot;name&quot;&gt;</span>
+              <span className="mx-1 rounded bg-white px-2 py-0.5 font-sans font-semibold text-[#141413] ring-1 ring-[#e5e5e1]">
+                {title}
+              </span>
+              <span>&lt;/h1&gt;</span>
+            </div>
+            <div className="animate-fade-slide" style={{ animationDelay: "120ms" }}>
+              <span>&lt;meta name=&quot;app_id&quot; content=&quot;</span>
+              <span className="rounded bg-white px-2 py-0.5 font-semibold text-[#141413] ring-1 ring-[#e5e5e1]">
+                {appId}
+              </span>
+              <span>&quot; /&gt;</span>
+            </div>
+            <div className="animate-fade-slide" style={{ animationDelay: "240ms" }}>
+              <span>&lt;script key=&quot;ds:5&quot;&gt;</span>
+              <span className="mx-1 rounded bg-white px-2 py-0.5 font-semibold text-[#141413] ring-1 ring-[#e5e5e1]">
+                {score} · {installs}
+              </span>
+              <span>&lt;/script&gt;</span>
+            </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6">
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-            Package ID (lxml)
-          </div>
-          <div className="mt-4 truncate font-mono text-sm text-[#141413]">
-            {telemetry.html?.app_id ?? "Parsing DOM..."}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6">
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-            Store Snapshot
-          </div>
-          <div className="mt-4 text-2xl font-light tracking-tight text-[#141413]">
-            {telemetry.html?.score ? `${telemetry.html.score} ★` : "Reading ds:5..."}
+        <div className="flex flex-col justify-between rounded-2xl border border-[#e5e5e1] bg-white p-6 md:col-span-4">
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+            Extracted App
+          </span>
+          <div className="mt-4">
+            <div className="text-lg font-semibold tracking-tight text-[#141413]">{title}</div>
+            <div className="mt-1 font-mono text-[11px] text-[#8c8c86]">
+              {telemetry.html?.genre ?? "Google Play"} · {score}
+            </div>
           </div>
         </div>
       </div>
@@ -97,7 +116,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
       <div key="scrape" className="animate-fade-slide grid gap-6 md:grid-cols-12 md:items-center">
         <div className="rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6 md:col-span-4">
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-            Reviews Extracted
+            Reviews Picked Up
           </div>
           <div className="mt-4 flex items-baseline gap-2">
             <span className="text-5xl font-light tracking-tight text-[#141413]">
@@ -109,10 +128,11 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
           </div>
         </div>
 
-        <div className="space-y-3 md:col-span-8">
+        <div className="space-y-2.5 md:col-span-8">
           {(telemetry.scrape?.snippets ?? ["Paginating Play Store reviews..."]).map((snip, idx) => (
             <div
               key={`${snip.slice(0, 14)}-${idx}`}
+              style={{ animationDelay: `${idx * 90}ms` }}
               className="animate-fade-slide rounded-2xl border border-[#e5e5e1] bg-white px-5 py-3.5 text-sm text-[#141413]"
             >
               &ldquo;{snip}&rdquo;
@@ -124,9 +144,10 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
   }
 
   if (stage === "eda") {
+    const tokens = (telemetry.eda?.cleaned_sample ?? "").split(/\s+/).filter(Boolean);
     return (
-      <div key="eda" className="animate-fade-slide grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6">
+      <div key="eda" className="animate-fade-slide grid gap-5 md:grid-cols-12 md:items-stretch">
+        <div className="rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6 md:col-span-5">
           <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
             Raw Review Text
           </div>
@@ -135,13 +156,28 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#141413] bg-white p-6">
-          <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#141413]">
-            Cleaned &amp; Negation-Preserved Tokens
+        <div className="flex items-center justify-center font-mono text-xs text-[#8c8c86] md:col-span-1">
+          →
+        </div>
+
+        <div className="rounded-2xl border border-[#141413] bg-white p-6 md:col-span-6">
+          <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#141413]">
+            <span>Cleaned Tokens</span>
+            <span className="text-[#8c8c86]">
+              {telemetry.eda?.unique ?? 0} unique · {telemetry.eda?.duplicates ?? 0} dups
+            </span>
           </div>
-          <p className="font-mono text-xs leading-relaxed text-[#141413]">
-            {telemetry.eda?.cleaned_sample || "Tokenizing..."}
-          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {tokens.map((tok, idx) => (
+              <span
+                key={`${tok}-${idx}`}
+                style={{ animationDelay: `${idx * 45}ms` }}
+                className="animate-fade-slide rounded-full border border-[#e5e5e1] bg-[#fafaf8] px-2.5 py-0.5 font-mono text-xs text-[#141413]"
+              >
+                {tok}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -149,18 +185,25 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
 
   if (stage === "features") {
     return (
-      <div key="features" className="animate-fade-slide rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6 space-y-4">
+      <div
+        key="features"
+        className="animate-fade-slide rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6 space-y-4"
+      >
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-          <span>Top TF-IDF Feature Weights</span>
+          <span>TF-IDF Feature Weights</span>
           <span>{telemetry.features?.vocab_size ?? "—"} vocab terms</span>
         </div>
         <div className="space-y-3">
-          {Object.entries(telemetry.features?.tfidf ?? {}).map(([term, weight]) => (
-            <div key={term} className="flex items-center gap-4 text-xs">
+          {Object.entries(telemetry.features?.tfidf ?? {}).map(([term, weight], idx) => (
+            <div
+              key={term}
+              style={{ animationDelay: `${idx * 70}ms` }}
+              className="animate-fade-slide flex items-center gap-4 text-xs"
+            >
               <span className="w-32 truncate font-medium text-[#141413]">{term}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e5e5e1]">
                 <div
-                  className="h-full rounded-full bg-[#141413] transition-all duration-500"
+                  className="h-full rounded-full bg-[#141413] transition-all duration-700"
                   style={{ width: `${Math.min(100, Math.round(Number(weight) * 180))}%` }}
                 />
               </div>
@@ -181,8 +224,12 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
           { label: "Positive", val: telemetry.sentiment?.positive, dot: "bg-emerald-500" },
           { label: "Neutral", val: telemetry.sentiment?.neutral, dot: "bg-amber-400" },
           { label: "Negative", val: telemetry.sentiment?.negative, dot: "bg-rose-500" },
-        ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6">
+        ].map((item, idx) => (
+          <div
+            key={item.label}
+            style={{ animationDelay: `${idx * 90}ms` }}
+            className="animate-fade-slide rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6"
+          >
             <div className="flex items-center gap-2 text-xs text-[#71717a]">
               <span className={`h-2 w-2 rounded-full ${item.dot}`} />
               <span>{item.label}</span>
@@ -197,7 +244,10 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
   }
 
   return (
-    <div key="topics" className="animate-fade-slide rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6 space-y-4">
+    <div
+      key="topics"
+      className="animate-fade-slide rounded-2xl border border-[#e5e5e1] bg-[#fafaf8] p-6 space-y-4"
+    >
       <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
         Discovered Topic Clusters (LDA &amp; LSA)
       </div>
@@ -205,6 +255,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
         {(telemetry.topics?.labels ?? ["Fitting topic distributions..."]).map((lbl, idx) => (
           <span
             key={idx}
+            style={{ animationDelay: `${idx * 80}ms` }}
             className="animate-fade-slide rounded-full border border-[#e5e5e1] bg-white px-4 py-2 text-xs font-medium text-[#141413]"
           >
             {lbl}
@@ -228,7 +279,6 @@ export function PipelineLoader({
 
   return (
     <section className="rounded-3xl border border-[#e5e5e1] bg-white p-7 sm:p-12 space-y-10">
-      {/* Spacious Editorial Header (Image 2 Style) */}
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="space-y-2">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8c8c86]">
@@ -245,7 +295,6 @@ export function PipelineLoader({
         </div>
       </div>
 
-      {/* Minimalist Hairline Progress */}
       <div className="h-[2px] w-full overflow-hidden bg-[#f0f0ec]">
         <div
           className="h-full bg-[#141413] transition-all duration-700 ease-out"
@@ -253,10 +302,8 @@ export function PipelineLoader({
         />
       </div>
 
-      {/* Clean Light Stage Canvas */}
       <StageVisualBody telemetry={telemetry} />
 
-      {/* 6-Column Hairline Step Strip (Image 1 Style) */}
       <div className="grid divide-y divide-[#e5e5e1] border-t border-[#e5e5e1] pt-6 md:grid-cols-6 md:divide-x md:divide-y-0">
         {stages.map((stage) => {
           const isActive = stage.status === "active";
