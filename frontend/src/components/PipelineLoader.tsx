@@ -150,7 +150,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
       <div key="html" className="animate-fade-slide grid h-full gap-6 md:grid-cols-12">
         {/* Indented HTML DOM Tree */}
         <div className="flex flex-col justify-center rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 font-mono text-xs md:col-span-7">
-          <div className="mb-3 flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+          <div className="mb-3 flex items-center justify-between gap-2 text-[10px] lowercase tracking-[0.18em] text-[#8c8c86]">
             <span>Target URL</span>
             <span>lxml.html.fromstring()</span>
           </div>
@@ -210,7 +210,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
 
         {/* Extracted Architectural Card */}
         <div className="animate-float-gentle flex flex-col justify-between rounded-3xl border border-[#141413] bg-white p-7 md:col-span-5">
-          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+          <div className="flex items-center justify-between font-mono text-[10px] lowercase tracking-[0.18em] text-[#8c8c86]">
             <span>Resolved Entity</span>
             <span>XPath → JSON</span>
           </div>
@@ -222,11 +222,11 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
           </div>
           <div className="grid grid-cols-2 gap-4 border-t border-[#f0f0ec] pt-4">
             <div>
-              <div className="font-mono text-[10px] uppercase text-[#a1a1aa]">Rating</div>
+              <div className="font-mono text-[10px] lowercase text-[#a1a1aa]">Rating</div>
               <div className="mt-1 text-xl font-light text-[#141413]">{score}</div>
             </div>
             <div>
-              <div className="font-mono text-[10px] uppercase text-[#a1a1aa]">Installs</div>
+              <div className="font-mono text-[10px] lowercase text-[#a1a1aa]">Installs</div>
               <div className="mt-1 truncate text-xl font-light text-[#141413]">{installs}</div>
             </div>
           </div>
@@ -239,7 +239,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
     return (
       <div key="scrape" className="animate-fade-slide grid h-full gap-6 md:grid-cols-12 md:items-stretch">
         <div className="flex flex-col justify-between rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 md:col-span-4">
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+          <div className="font-mono text-[10px] lowercase tracking-[0.18em] text-[#8c8c86]">
             Streamed Corpus
           </div>
           <div className="flex items-baseline gap-2">
@@ -260,7 +260,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
               <div
                 key={`${snip.slice(0, 14)}-${idx}`}
                 style={{ animationDelay: `${idx * 110}ms` }}
-                className="animate-fade-slide truncate rounded-2xl border border-[#e5e5e1] bg-white px-5 py-4 text-sm text-[#141413]"
+                className="normal-case animate-fade-slide truncate rounded-2xl border border-[#e5e5e1] bg-white px-5 py-4 text-sm text-[#141413]"
               >
                 <span className="mr-3 font-mono text-[10px] text-[#a1a1aa]">0{idx + 1}</span>
                 &ldquo;{snip}&rdquo;
@@ -280,7 +280,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
         key="eda"
         className="animate-fade-slide flex h-full flex-col justify-between rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] lowercase tracking-[0.18em] text-[#8c8c86]">
           <span>Token Alchemy · Stopwords Dissolve, Signal Remains</span>
           <span>
             {telemetry.eda?.unique ?? 0} unique · {telemetry.eda?.duplicates ?? 0} duplicates dropped
@@ -319,7 +319,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
     return (
       <div key="features" className="animate-fade-slide grid h-full gap-6 md:grid-cols-12">
         <div className="flex flex-col justify-between rounded-3xl border border-[#e5e5e1] bg-[#fafaf8] p-7 md:col-span-5">
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+          <div className="font-mono text-[10px] lowercase tracking-[0.18em] text-[#8c8c86]">
             Sparse TF-IDF Matrix
           </div>
           <div className="grid grid-cols-5 gap-2 py-2">
@@ -344,7 +344,7 @@ function StageVisualBody({ telemetry }: { telemetry: VisualTelemetry }) {
         </div>
 
         <div className="flex flex-col justify-center rounded-3xl border border-[#e5e5e1] bg-white p-7 space-y-3.5 md:col-span-7">
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
+          <div className="font-mono text-[10px] lowercase tracking-[0.18em] text-[#8c8c86]">
             Discriminative Feature Weights
           </div>
           {entries.map(([term, weight], idx) => (

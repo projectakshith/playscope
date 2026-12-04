@@ -39,13 +39,13 @@ function TopicCard({ topic }: { topic: TopicItem }) {
       {/* Representative Review Quote (with its own label clearly attached) */}
       {leadReview ? (
         <div className="rounded-2xl border border-[#f0f0ec] bg-[#fafaf8] p-4 space-y-2">
-          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#8c8c86]">
+          <div className="flex items-center justify-between font-mono text-[10px] lowercase tracking-wider text-[#8c8c86]">
             <span>Sample Review</span>
             <span>
               {leadReview.rating}★ · {leadReview.predicted_sentiment}
             </span>
           </div>
-          <p className="text-sm font-medium leading-snug text-[#141413]">
+          <p className="normal-case text-sm font-medium leading-snug text-[#141413]">
             &ldquo;{leadReview.text}&rdquo;
           </p>
         </div>
@@ -105,7 +105,7 @@ export function TopicsSection({ topics }: { topics: TopicModellingResult }) {
     <section id="topics" className="space-y-6 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8c8c86]">
+          <p className="mb-1 font-mono text-[10px] lowercase tracking-[0.2em] text-[#8c8c86]">
             003 · DISCOVERED THEMES
           </p>
           <h3 className="text-3xl font-semibold lowercase tracking-tight text-[#141413]">

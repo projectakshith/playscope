@@ -18,12 +18,12 @@ export function AppHeader({ app }: { app: AppInfo }) {
             )}
             <span className="font-mono text-[11px] text-[#8c8c86]">{app.app_id}</span>
           </div>
-          <h2 className="text-3xl font-semibold leading-[1.1] tracking-tight text-[#141413] sm:text-4xl">
+          <h2 className="normal-case text-3xl font-semibold leading-[1.1] tracking-tight text-[#141413] sm:text-4xl">
             {app.title}
           </h2>
-          <p className="text-xs font-medium text-[#8c8c86]">{app.developer ?? "Unknown Developer"}</p>
+          <p className="normal-case text-xs font-medium text-[#8c8c86]">{app.developer ?? "Unknown Developer"}</p>
           {app.description_summary && (
-            <p className="max-w-xl pt-2 text-xs leading-relaxed text-[#52524e]">
+            <p className="normal-case max-w-xl pt-2 text-xs leading-relaxed text-[#52524e]">
               {app.description_summary}
             </p>
           )}
@@ -61,14 +61,14 @@ export function AppHeader({ app }: { app: AppInfo }) {
               {app.title.slice(0, 2).toUpperCase()}
             </div>
           )}
-          <span className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-white/70">
+          <span className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] lowercase tracking-widest text-white/70">
             Store Snapshot
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-6 pt-10">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-widest text-white/50">
+            <div className="font-mono text-[10px] lowercase tracking-widest text-white/50">
               Rating
             </div>
             <div className="mt-1 text-3xl font-light tracking-tight">
@@ -76,7 +76,7 @@ export function AppHeader({ app }: { app: AppInfo }) {
             </div>
           </div>
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-widest text-white/50">
+            <div className="font-mono text-[10px] lowercase tracking-widest text-white/50">
               Installs
             </div>
             <div className="mt-1 text-2xl font-light tracking-tight">

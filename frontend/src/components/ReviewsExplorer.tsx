@@ -78,7 +78,7 @@ export function ReviewsExplorer({ data }: { data: AnalyzeResponse }) {
     <section id="reviews" className="space-y-6 pt-2">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-widest text-[#a1a1aa]">004</span>
+          <span className="font-mono text-[11px] lowercase tracking-widest text-[#a1a1aa]">004</span>
           <h3 className="text-2xl font-semibold lowercase tracking-tight text-[#111111]">
             analyzed <PixelListIcon /> <span className="text-[#a1a1aa]">reviews &amp; export</span>
           </h3>
@@ -130,7 +130,7 @@ export function ReviewsExplorer({ data }: { data: AnalyzeResponse }) {
 
       <div className="max-h-[480px] overflow-y-auto rounded-3xl border border-[#e4e4e0] bg-white">
         <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 border-b border-[#e4e4e0] bg-[#fafaf9] font-mono text-[11px] uppercase text-[#a1a1aa]">
+          <thead className="sticky top-0 border-b border-[#e4e4e0] bg-[#fafaf9] font-mono text-[11px] lowercase text-[#a1a1aa]">
             <tr>
               <th className="p-4 font-medium">Rating</th>
               <th className="p-4 font-medium">Sentiment</th>
@@ -170,7 +170,7 @@ export function ReviewsExplorer({ data }: { data: AnalyzeResponse }) {
                   {rev.lda_topic_id ? `LDA #${rev.lda_topic_id}` : "—"} ·{" "}
                   {rev.lsa_topic_id ? `LSA #${rev.lsa_topic_id}` : "—"}
                 </td>
-                <td className="p-4 leading-relaxed text-[#111111]">{rev.content}</td>
+                <td className="normal-case p-4 leading-relaxed text-[#111111]">{rev.content}</td>
               </tr>
             ))}
           </tbody>

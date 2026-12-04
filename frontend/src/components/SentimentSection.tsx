@@ -20,7 +20,7 @@ export function SentimentSection({
   return (
     <section id="sentiment" className="space-y-6 pt-2">
       <div>
-        <span className="font-mono text-[11px] uppercase tracking-widest text-[#a1a1aa]">002</span>
+        <span className="font-mono text-[11px] lowercase tracking-widest text-[#a1a1aa]">002</span>
         <h3 className="text-2xl font-semibold lowercase tracking-tight text-[#111111]">
           feature extraction &amp; <PixelGridIcon /> <span className="text-[#a1a1aa]">sentiment model</span>
         </h3>
@@ -29,7 +29,7 @@ export function SentimentSection({
       {/* Sentiment Distribution */}
       <div className="rounded-3xl border border-[#e4e4e0] bg-white p-6 sm:p-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h4 className="font-mono text-[11px] uppercase tracking-wider text-[#71717a]">
+          <h4 className="font-mono text-[11px] lowercase tracking-wider text-[#71717a]">
             Predicted Sentiment Breakdown
           </h4>
           {sentiment.weak_label_agreement_pct !== null && (
@@ -85,7 +85,7 @@ export function SentimentSection({
 
       {/* Feature Extraction: BoW vs TF-IDF */}
       <div className="rounded-3xl border border-[#e4e4e0] bg-white p-6 sm:p-7 space-y-5">
-        <h4 className="font-mono text-[11px] uppercase tracking-wider text-[#71717a]">
+        <h4 className="font-mono text-[11px] lowercase tracking-wider text-[#71717a]">
           Representation Comparison · BoW vs. TF-IDF
         </h4>
 
@@ -128,19 +128,19 @@ export function SentimentSection({
             </div>
 
             <div className="rounded-2xl border border-[#e4e4e0] bg-[#fafaf9] p-4 text-xs">
-              <p className="text-[#111111]">
-                <span className="font-mono text-[11px] uppercase text-[#a1a1aa]">Raw · </span>
+              <p className="normal-case text-[#111111]">
+                <span className="lowercase font-mono text-[11px] text-[#a1a1aa]">raw · </span>
                 {currentSample.sample_text}
               </p>
               <p className="mt-1.5 text-[#71717a]">
-                <span className="font-mono text-[11px] uppercase text-[#a1a1aa]">Cleaned · </span>
+                <span className="font-mono text-[11px] lowercase text-[#a1a1aa]">Cleaned · </span>
                 {currentSample.cleaned_text}
               </p>
             </div>
 
             <div className="grid gap-3 md:grid-cols-2 text-xs">
               <div className="rounded-2xl border border-[#e4e4e0] p-4">
-                <div className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-[#71717a]">
+                <div className="mb-2.5 font-mono text-[11px] lowercase tracking-wider text-[#71717a]">
                   BoW Non-Zero Counts
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -155,7 +155,7 @@ export function SentimentSection({
                 </div>
               </div>
               <div className="rounded-2xl border border-[#e4e4e0] p-4">
-                <div className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-[#71717a]">
+                <div className="mb-2.5 font-mono text-[11px] lowercase tracking-wider text-[#71717a]">
                   TF-IDF Top Weights
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -178,7 +178,7 @@ export function SentimentSection({
       {trainingReport && (
         <div className="rounded-3xl border border-[#e4e4e0] bg-white p-6 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h4 className="font-mono text-[11px] uppercase tracking-wider text-[#71717a]">
+            <h4 className="font-mono text-[11px] lowercase tracking-wider text-[#71717a]">
               Cross-Category Classifier Benchmark ({trainingReport.dataset_size} Reviews)
             </h4>
             <p className="font-mono text-[11px] text-[#71717a]">
@@ -191,7 +191,7 @@ export function SentimentSection({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#e4e4e0] font-mono text-[11px] uppercase text-[#a1a1aa]">
+                <tr className="border-b border-[#e4e4e0] font-mono text-[11px] lowercase text-[#a1a1aa]">
                   <th className="py-2.5 pr-3 font-medium">Model</th>
                   <th className="py-2.5 pr-3 font-medium">Features</th>
                   <th className="py-2.5 pr-3 font-medium">Accuracy</th>
@@ -230,7 +230,7 @@ export function SentimentSection({
           {selectedModelRow && (
             <div className="grid items-start gap-4 pt-2 md:grid-cols-2">
               <div className="rounded-2xl border border-[#e4e4e0] p-4 text-xs">
-                <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-[#71717a]">
+                <div className="mb-3 font-mono text-[11px] lowercase tracking-wider text-[#71717a]">
                   Confusion Matrix · {selectedModelRow.model_name} ({selectedModelRow.vectorizer})
                 </div>
                 <table className="w-full text-center">
@@ -267,7 +267,7 @@ export function SentimentSection({
               </div>
 
               <div className="rounded-2xl border border-[#e4e4e0] bg-[#fafaf9] p-4 text-xs leading-relaxed text-[#52525b] space-y-2">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-[#111111]">
+                <div className="font-mono text-[11px] lowercase tracking-wider text-[#111111]">
                   Methodological Caveats
                 </div>
                 <p>{trainingReport.weak_label_note}</p>

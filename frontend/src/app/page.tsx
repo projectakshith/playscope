@@ -109,7 +109,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f7f5] text-[#141413]">
+    <div className="min-h-screen bg-[#f7f7f5] text-[#141413] lowercase">
       <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-8">
         {/* Centered First-Screen Landing: Top Bar + Split Hero Aligned on Both Ends */}
         <div className="flex min-h-[calc(100vh-3rem)] flex-col justify-between">
