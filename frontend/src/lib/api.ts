@@ -2,12 +2,23 @@ import type { AnalyzeResponse } from "@/types/analysis";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export async function analyzeApp(params: {
-  query: string;
-  review_count: number;
-  n_topics: number;
-}): Promise<AnalyzeResponse> {
-  const res = await fetch(`${API_BASE}/api/analyze`, {
+export interface PipelineProgressEvent {
+  stage: "html" | "scrape" | "eda" | "features" | "sentiment" | "topics" | "complete" | "error";
+  status: "active" | "done" | "error";
+  detail: string;
+  progress: number;
+  payload?: AnalyzeResponse;
+}
+
+export async function analyzeAppStream(
+  params: {
+    query: string;
+    review_count: number;
+    n_topics: number;
+  },
+  onEvent: (ev: PipelineProgressEvent) => void
+): Promise<AnalyzeResponse> {
+  const res = await fetch(`${API_BASE}/api/analyze/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -19,9 +30,40 @@ export async function analyzeApp(params: {
     }),
   });
 
-  if (!res.ok) {
+  if (!res.ok || !res.body) {
     const errBody = await res.json().catch(() => ({}));
     throw new Error(errBody.detail || `Request failed with status ${res.status}`);
   }
-  return res.json();
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalPayload: AnalyzeResponse | null = null;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const ev = JSON.parse(trimmed) as PipelineProgressEvent;
+      onEvent(ev);
+      if (ev.stage === "error") {
+        throw new Error(ev.detail || "Analysis pipeline failed");
+      }
+      if (ev.stage === "complete" && ev.payload) {
+        finalPayload = ev.payload;
+      }
+    }
+  }
+
+  if (!finalPayload) {
+    throw new Error("Stream ended without an analysis payload.");
+  }
+  return finalPayload;
 }

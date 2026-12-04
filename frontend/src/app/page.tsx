@@ -9,11 +9,12 @@ import {
   IconSentiment,
   IconTopics,
 } from "@/components/PipelineIcons";
+import { PipelineLoader, type StageState } from "@/components/PipelineLoader";
 import { ReviewsExplorer } from "@/components/ReviewsExplorer";
 import { SearchForm } from "@/components/SearchForm";
 import { SentimentSection } from "@/components/SentimentSection";
 import { TopicsSection } from "@/components/TopicsSection";
-import { analyzeApp } from "@/lib/api";
+import { analyzeAppStream } from "@/lib/api";
 import type { AnalyzeResponse } from "@/types/analysis";
 
 const PIPELINE_STAGES = [
@@ -43,11 +44,22 @@ const PIPELINE_STAGES = [
   },
 ];
 
+const INITIAL_STAGES: StageState[] = [
+  { id: "html", num: "01", title: "Fetch & Parse Play Store HTML", status: "pending", detail: "Waiting..." },
+  { id: "scrape", num: "02", title: "Extract Paginated Reviews", status: "pending", detail: "Waiting..." },
+  { id: "eda", num: "03", title: "Preprocess & Exploratory Analysis", status: "pending", detail: "Waiting..." },
+  { id: "features", num: "04", title: "BoW & TF-IDF Vectorization", status: "pending", detail: "Waiting..." },
+  { id: "sentiment", num: "05", title: "Sentiment Model Inference", status: "pending", detail: "Waiting..." },
+  { id: "topics", num: "06", title: "LSA & LDA Topic Modelling", status: "pending", detail: "Waiting..." },
+];
+
 export default function HomePage() {
   const [query, setQuery] = useState("Spotify");
   const [reviewCount, setReviewCount] = useState(200);
   const [nTopics, setNTopics] = useState(5);
   const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [stages, setStages] = useState<StageState[]>(INITIAL_STAGES);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
 
@@ -56,12 +68,28 @@ export default function HomePage() {
     if (!activeQuery) return;
     setLoading(true);
     setError(null);
+    setProgress(4);
+    setStages(INITIAL_STAGES.map((s) => ({ ...s, status: "pending", detail: "Queued..." })));
+
     try {
-      const data = await analyzeApp({
-        query: activeQuery,
-        review_count: reviewCount,
-        n_topics: nTopics,
-      });
+      const data = await analyzeAppStream(
+        {
+          query: activeQuery,
+          review_count: reviewCount,
+          n_topics: nTopics,
+        },
+        (ev) => {
+          setProgress(ev.progress);
+          if (ev.stage === "complete" || ev.stage === "error") return;
+          setStages((prev) =>
+            prev.map((s) =>
+              s.id === ev.stage
+                ? { ...s, status: ev.status === "done" ? "done" : "active", detail: ev.detail }
+                : s
+            )
+          );
+        }
+      );
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to analyze reviews.");
@@ -73,7 +101,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#f7f7f5] text-[#141413]">
       <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-8">
-        {/* Top Bar (Image 1 Editorial Composition) */}
+        {/* Top Bar (Editorial Composition) */}
         <header className="flex items-center justify-between pb-10 text-[10px] font-medium uppercase tracking-[0.18em] text-[#52524e]">
           <span className="border-b border-[#141413] pb-0.5 text-[#141413]">
             ↳ Analyze Any App
@@ -153,16 +181,12 @@ export default function HomePage() {
         )}
 
         {loading && (
-          <div className="my-6 rounded-3xl border border-[#e5e5e1] bg-white p-14 text-center">
-            <div className="mx-auto mb-4 h-5 w-5 animate-spin rounded-full border-2 border-[#e5e5e1] border-t-[#141413]" />
-            <p className="text-sm font-medium text-[#141413]">Running NLP Pipeline</p>
-            <p className="mt-1 text-xs text-[#8c8c86]">
-              Fetching reviews · Preprocessing · Vectorizing BoW/TF-IDF · Fitting LSA &amp; LDA
-            </p>
+          <div className="my-6">
+            <PipelineLoader stages={stages} progress={progress} />
           </div>
         )}
 
-        {/* 4-Column Line-Art Grid (Image 1 Idle State) */}
+        {/* 4-Column Line-Art Grid (Idle State) */}
         {!loading && !result && (
           <section className="grid divide-y divide-[#e5e5e1] pt-4 md:grid-cols-4 md:divide-x md:divide-y-0">
             {PIPELINE_STAGES.map(({ num, Icon, title, desc }) => (
