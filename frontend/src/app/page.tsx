@@ -3,6 +3,7 @@
 import React, { useRef, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { EdaSection } from "@/components/EdaSection";
+import { PixelBotIcon, PixelPlayIcon, PixelStarIcon } from "@/components/PixelIcons";
 import { PipelineLoader, type StageState, type VisualTelemetry } from "@/components/PipelineLoader";
 import { ReviewsExplorer } from "@/components/ReviewsExplorer";
 import { SearchForm } from "@/components/SearchForm";
@@ -125,12 +126,12 @@ export default function HomePage() {
           {/* Main Headline (Left) & Search Panel (Right), Vertically Centered */}
           <section className="my-auto grid gap-10 py-12 md:grid-cols-12 md:items-center">
             <div className="md:col-span-7">
-              <h1 className="text-4xl font-normal lowercase leading-[1.06] tracking-[-0.03em] text-[#141413] sm:text-5xl lg:text-[56px]">
-                reviews that deliver
+              <h1 className="text-4xl font-normal lowercase leading-[1.12] tracking-[-0.03em] text-[#141413] sm:text-5xl lg:text-[56px]">
+                reviews that <PixelPlayIcon /> deliver
                 <br />
-                uncommonly clear
+                uncommonly <PixelBotIcon /> clear
                 <br />
-                signals.
+                signals <PixelStarIcon />.
               </h1>
             </div>
 
