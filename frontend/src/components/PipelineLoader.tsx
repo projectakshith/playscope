@@ -278,9 +278,9 @@ export function PipelineLoader({
   const headline = STAGE_HEADLINES[telemetry.activeStage] ?? STAGE_HEADLINES.html;
 
   return (
-    <section className="rounded-3xl border border-[#e5e5e1] bg-white p-7 sm:p-12 space-y-10">
+    <section className="animate-blur-soft rounded-3xl border border-[#e5e5e1] bg-white p-7 sm:p-12 space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="space-y-2">
+        <div key={telemetry.activeStage} className="animate-fade-slide space-y-2">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8c8c86]">
             Pipeline in Progress
           </p>
@@ -290,14 +290,14 @@ export function PipelineLoader({
           </h2>
         </div>
 
-        <div className="text-5xl font-light tracking-tight text-[#141413] sm:text-6xl">
+        <div className="text-5xl font-light tracking-tight text-[#141413] tabular-nums transition-all duration-500 sm:text-6xl">
           {progress}%
         </div>
       </div>
 
       <div className="h-[2px] w-full overflow-hidden bg-[#f0f0ec]">
         <div
-          className="h-full bg-[#141413] transition-all duration-700 ease-out"
+          className="h-full bg-[#141413] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ width: `${Math.max(4, progress)}%` }}
         />
       </div>
@@ -311,7 +311,7 @@ export function PipelineLoader({
           return (
             <div
               key={stage.id}
-              className={`py-3 transition-opacity duration-300 md:px-4 md:first:pl-0 md:last:pr-0 ${
+              className={`py-3 transition-opacity duration-500 ease-out md:px-4 md:first:pl-0 md:last:pr-0 ${
                 isActive ? "opacity-100" : isDone ? "opacity-80" : "opacity-35"
               }`}
             >
