@@ -7,12 +7,13 @@ function TopicCard({ topic }: { topic: TopicItem }) {
   const pos = topic.sentiment_prevalence.Positive ?? 0;
   const neu = topic.sentiment_prevalence.Neutral ?? 0;
   const neg = topic.sentiment_prevalence.Negative ?? 0;
-  const total = Math.max(1, pos + neu + neg);
+  const totalReviews = pos + neu + neg;
+  const barTotal = Math.max(1, totalReviews);
   const leadReview = topic.representative_reviews[0];
 
   return (
     <div className="flex flex-col justify-between rounded-3xl border border-[#e5e5e1] bg-white p-6 sm:p-7 space-y-5">
-      {/* Top Row: Circular Index + Pill Badge (Image 3 style) */}
+      {/* Top Row: Circular Index + Topic Label */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#141413] font-mono text-xs font-medium text-white">
           {String(topic.topic_id).padStart(2, "0")}
@@ -22,12 +23,17 @@ function TopicCard({ topic }: { topic: TopicItem }) {
         </span>
       </div>
 
-      {/* Quote-style Representative Review */}
+      {/* Representative Review Quote (with its own label clearly attached) */}
       {leadReview ? (
-        <div className="space-y-2">
-          <div className="text-2xl font-semibold leading-none text-[#8c8c86]">“</div>
+        <div className="rounded-2xl border border-[#f0f0ec] bg-[#fafaf8] p-4 space-y-2">
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#8c8c86]">
+            <span>Sample Review</span>
+            <span>
+              {leadReview.rating}★ · {leadReview.predicted_sentiment}
+            </span>
+          </div>
           <p className="text-sm font-medium leading-snug text-[#141413]">
-            {leadReview.text}
+            &ldquo;{leadReview.text}&rdquo;
           </p>
         </div>
       ) : (
@@ -39,7 +45,7 @@ function TopicCard({ topic }: { topic: TopicItem }) {
         {topic.top_terms.slice(0, 6).map((t) => (
           <span
             key={t.term}
-            className="rounded-full border border-[#e5e5e1] bg-[#f7f7f5] px-2.5 py-0.5 text-[11px] font-medium text-[#52524e]"
+            className="rounded-full border border-[#e5e5e1] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#52524e]"
           >
             {t.term}{" "}
             <span className="font-mono text-[10px] text-[#8c8c86]">{t.weight.toFixed(2)}</span>
@@ -47,20 +53,31 @@ function TopicCard({ topic }: { topic: TopicItem }) {
         ))}
       </div>
 
-      {/* Bottom Attribution + Sentiment Split */}
-      <div className="space-y-2.5 border-t border-[#f0f0ec] pt-4">
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="font-medium text-[#141413]">
-            {leadReview ? `${leadReview.rating}★ · ${leadReview.predicted_sentiment}` : "Cluster"}
+      {/* Topic-Wide Sentiment Breakdown */}
+      <div className="space-y-2 border-t border-[#f0f0ec] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span className="font-medium text-[#52524e]">
+            Topic Split <span className="font-mono text-[#8c8c86]">({totalReviews} reviews)</span>
           </span>
-          <span className="font-mono text-[#8c8c86]">
-            +{pos} / ~{neu} / -{neg}
-          </span>
+          <div className="flex items-center gap-2.5 font-mono text-[10px] text-[#52524e]">
+            <span className="inline-flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              {pos} Pos
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              {neu} Neu
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+              {neg} Neg
+            </span>
+          </div>
         </div>
-        <div className="flex h-1 w-full overflow-hidden rounded-full bg-[#f0f0ec]">
-          <div className="bg-emerald-500" style={{ width: `${(pos / total) * 100}%` }} />
-          <div className="bg-amber-400" style={{ width: `${(neu / total) * 100}%` }} />
-          <div className="bg-rose-500" style={{ width: `${(neg / total) * 100}%` }} />
+        <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#f0f0ec]">
+          <div className="bg-emerald-500" style={{ width: `${(pos / barTotal) * 100}%` }} />
+          <div className="bg-amber-400" style={{ width: `${(neu / barTotal) * 100}%` }} />
+          <div className="bg-rose-500" style={{ width: `${(neg / barTotal) * 100}%` }} />
         </div>
       </div>
     </div>
