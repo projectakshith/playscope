@@ -12,12 +12,12 @@ import { analyzeAppStream } from "@/lib/api";
 import type { AnalyzeResponse } from "@/types/analysis";
 
 const INITIAL_STAGES: StageState[] = [
-  { id: "html", num: "01", title: "Fetch & Parse HTML", status: "pending", detail: "Waiting..." },
-  { id: "scrape", num: "02", title: "Extract Reviews", status: "pending", detail: "Waiting..." },
-  { id: "eda", num: "03", title: "Clean & Tokenize", status: "pending", detail: "Waiting..." },
-  { id: "features", num: "04", title: "BoW & TF-IDF", status: "pending", detail: "Waiting..." },
-  { id: "sentiment", num: "05", title: "Sentiment Model", status: "pending", detail: "Waiting..." },
-  { id: "topics", num: "06", title: "LSA & LDA Topics", status: "pending", detail: "Waiting..." },
+  { id: "html", num: "01", title: "fetch & parse html", status: "pending", detail: "waiting..." },
+  { id: "scrape", num: "02", title: "extract reviews", status: "pending", detail: "waiting..." },
+  { id: "eda", num: "03", title: "clean & tokenize", status: "pending", detail: "waiting..." },
+  { id: "features", num: "04", title: "bow & tf-idf", status: "pending", detail: "waiting..." },
+  { id: "sentiment", num: "05", title: "sentiment model", status: "pending", detail: "waiting..." },
+  { id: "topics", num: "06", title: "lsa & lda topics", status: "pending", detail: "waiting..." },
 ];
 
 export default function HomePage() {
@@ -112,21 +112,21 @@ export default function HomePage() {
       <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-8">
         {/* Centered First-Screen Landing: Top Bar + Split Hero Aligned on Both Ends */}
         <div className="flex min-h-[calc(100vh-3rem)] flex-col justify-between">
-          <header className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.18em] text-[#52524e]">
-            <span className="border-b border-[#141413] pb-0.5 text-[#141413]">
-              ↳ Analyze Any App
+          <header className="flex items-center justify-between text-xs text-[#52524e]">
+            <span className="border-b border-[#141413] pb-0.5 text-[11px] font-medium lowercase text-[#141413]">
+              ↳ analyze any app
             </span>
-            <span className="font-sans text-sm font-bold tracking-[0.16em] text-[#141413]">
-              PLAYSCOPE
+            <span className="text-xl font-extrabold lowercase tracking-[-0.04em] text-[#141413]">
+              playscope
             </span>
-            <span className="font-mono text-[#8c8c86]">NLP · 2026</span>
+            <span className="text-[11px] lowercase text-[#8c8c86]">google play</span>
           </header>
 
           {/* Main Headline (Left) & Search Panel (Right), Vertically Centered */}
           <section className="my-auto grid gap-10 py-12 md:grid-cols-12 md:items-center">
             <div className="md:col-span-7">
-              <h1 className="text-4xl font-normal leading-[1.06] tracking-[-0.03em] text-[#141413] sm:text-5xl lg:text-[56px]">
-                Reviews that deliver
+              <h1 className="text-4xl font-normal lowercase leading-[1.06] tracking-[-0.03em] text-[#141413] sm:text-5xl lg:text-[56px]">
+                reviews that deliver
                 <br />
                 uncommonly clear
                 <br />
@@ -135,9 +135,9 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-5 md:col-span-5">
-              <p className="max-w-sm text-xs leading-relaxed text-[#52524e]">
-                Enter any Google Play app name or URL. Watch the live NLP pipeline extract HTML,
-                stream reviews, and model sentiment &amp; topics.
+              <p className="max-w-sm text-xs lowercase leading-relaxed text-[#52524e]">
+                enter any google play app name or url to inspect reviews, sentiment, and
+                discovered topics.
               </p>
               <SearchForm
                 query={query}
@@ -152,26 +152,22 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Bottom Anchor Strip */}
+          {/* Clean Hairline Anchor */}
           <div
             ref={flowAnchorRef}
             className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e1] py-5"
           >
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8c8c86]">
-              {loading
-                ? `/LIVE STREAM · ${query}`
-                : result
-                ? `/RESULTS · ${result.app.app_id}`
-                : "/READY"}
+            <span className="font-mono text-[11px] lowercase text-[#8c8c86]">
+              {result && !loading ? result.app.app_id : "scroll or search to begin"}
             </span>
 
-            {result && !loading ? (
-              <nav className="flex items-center gap-1 rounded-full bg-[#141413] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+            {result && !loading && (
+              <nav className="flex items-center gap-1 rounded-full bg-[#141413] px-3 py-1.5 text-[11px] font-medium lowercase text-white">
                 {[
-                  { href: "#eda", label: "EDA" },
-                  { href: "#sentiment", label: "Sentiment" },
-                  { href: "#topics", label: "Topics" },
-                  { href: "#reviews", label: "Reviews" },
+                  { href: "#eda", label: "eda" },
+                  { href: "#sentiment", label: "sentiment" },
+                  { href: "#topics", label: "topics" },
+                  { href: "#reviews", label: "reviews" },
                 ].map((item) => (
                   <a
                     key={item.href}
@@ -181,17 +177,7 @@ export default function HomePage() {
                     {item.label}
                   </a>
                 ))}
-                <span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-white" />
               </nav>
-            ) : (
-              <span className="inline-flex items-center gap-2.5 rounded-full bg-[#141413] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white">
-                <span>{loading ? "Running" : "Idle"}</span>
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    loading ? "animate-pulse bg-emerald-400" : "bg-white"
-                  }`}
-                />
-              </span>
             )}
           </div>
         </div>

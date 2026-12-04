@@ -50,34 +50,34 @@ export interface VisualTelemetry {
 
 const STAGE_HEADLINES: Record<string, { title: string; muted: string; sub: string }> = {
   html: {
-    title: "Reading the",
-    muted: "Play Store DOM.",
-    sub: "lxml parses <h1>, <meta>, and embedded ds:5 JSON from raw HTML.",
+    title: "reading the",
+    muted: "play store dom.",
+    sub: "lxml parses <h1>, <meta>, and embedded ds:5 json from raw html.",
   },
   scrape: {
-    title: "Streaming",
+    title: "streaming",
     muted: "live user voices.",
-    sub: "Paginating newest reviews directly via Play Store batchexecute RPC.",
+    sub: "paginating newest reviews directly via play store batchexecute rpc.",
   },
   eda: {
-    title: "Distilling",
+    title: "distilling",
     muted: "signal from noise.",
-    sub: "Dissolving stopwords while preserving negations and deduplicating.",
+    sub: "dissolving stopwords while preserving negations and deduplicating.",
   },
   features: {
-    title: "Mapping words",
+    title: "mapping words",
     muted: "into vector space.",
-    sub: "Scoring n-grams with Bag-of-Words counts and L2-normalized TF-IDF.",
+    sub: "scoring n-grams with bag-of-words counts and l2-normalized tf-idf.",
   },
   sentiment: {
-    title: "Weighing",
+    title: "weighing",
     muted: "emotional polarity.",
-    sub: "Logistic Regression projects each review vector onto Positive, Neutral, Negative.",
+    sub: "logistic regression projects each review vector onto positive, neutral, negative.",
   },
   topics: {
-    title: "Orbiting",
+    title: "orbiting",
     muted: "latent themes.",
-    sub: "TruncatedSVD (LSA) & Dirichlet Allocation (LDA) cluster recurring ideas.",
+    sub: "truncatedsvd (lsa) & dirichlet allocation (lda) cluster recurring ideas.",
   },
 };
 
@@ -466,14 +466,14 @@ export function PipelineLoader({
     <section className="animate-blur-soft rounded-3xl border border-[#e5e5e1] bg-white p-7 sm:p-12 space-y-8">
       <div className="flex min-h-[108px] flex-wrap items-end justify-between gap-6">
         <div key={telemetry.activeStage} className="animate-fade-slide max-w-xl space-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8c8c86]">
-            Architecture Stream
+          <p className="font-mono text-[11px] lowercase text-[#8c8c86]">
+            pipeline
           </p>
-          <h2 className="text-3xl font-semibold leading-[1.08] tracking-tight text-[#141413] sm:text-5xl">
+          <h2 className="text-3xl font-semibold lowercase leading-[1.08] tracking-tight text-[#141413] sm:text-5xl">
             {headline.title}{" "}
             <span className="font-normal text-[#a1a1aa]">{headline.muted}</span>
           </h2>
-          <p className="pt-1 text-xs leading-relaxed text-[#71717a]">{headline.sub}</p>
+          <p className="pt-1 text-xs lowercase leading-relaxed text-[#71717a]">{headline.sub}</p>
         </div>
 
         <div className="text-5xl font-light tracking-tight tabular-nums text-[#141413] sm:text-7xl">

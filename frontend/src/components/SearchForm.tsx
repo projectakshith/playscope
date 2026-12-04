@@ -44,7 +44,7 @@ export function SearchForm({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="App name or Google Play URL..."
+          placeholder="app name or google play url..."
           className="flex-1 rounded-full border border-[#e0e0dc] bg-white px-5 py-3 text-sm text-[#141413] placeholder-[#a1a1aa] transition focus:border-[#141413] focus:outline-none"
           required
         />
@@ -54,7 +54,7 @@ export function SearchForm({
           disabled={loading || !query.trim()}
           className="group inline-flex items-center justify-between gap-4 rounded-full border border-[#e0e0dc] bg-white py-1.5 pl-5 pr-1.5 text-xs font-medium text-[#141413] transition hover:border-[#141413] disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <span>{loading ? "Analyzing..." : "Run Pipeline"}</span>
+          <span>{loading ? "analyzing..." : "run pipeline"}</span>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#141413] text-[11px] text-white transition group-hover:translate-x-0.5">
             ›
           </span>
@@ -72,7 +72,7 @@ export function SearchForm({
                 setQuery(app);
                 onSubmit(app);
               }}
-              className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+              className={`rounded-full px-3 py-1 text-[11px] font-medium lowercase transition ${
                 query.toLowerCase() === app.toLowerCase()
                   ? "bg-[#141413] text-white"
                   : "border border-[#e5e5e1] bg-white text-[#52524e] hover:border-[#141413] hover:text-[#141413]"
