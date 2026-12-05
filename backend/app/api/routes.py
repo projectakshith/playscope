@@ -5,10 +5,17 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
-from app.schemas.models import AnalyzeRequest, AnalyzeResponse, SearchAppResult, TrainingReport
+from app.schemas.models import (
+    AnalyzeRequest,
+    AnalyzeResponse,
+    PredictReviewRequest,
+    PredictReviewResponse,
+    SearchAppResult,
+    TrainingReport,
+)
 from app.services.pipeline import run_analysis_pipeline, run_analysis_pipeline_stream
 from app.services.scraper import search_apps
-from app.services.sentiment import load_sentiment_bundle
+from app.services.sentiment import load_sentiment_bundle, predict_single_review
 
 router = APIRouter(prefix="/api", tags=["playscope"])
 
@@ -64,3 +71,14 @@ def analyze_app_reviews_stream(payload: AnalyzeRequest) -> StreamingResponse:
         run_analysis_pipeline_stream(payload),
         media_type="application/x-ndjson",
     )
+
+
+@router.post("/predict", response_model=PredictReviewResponse)
+def predict_custom_review(payload: PredictReviewRequest) -> PredictReviewResponse:
+    """Classify a single custom review text using the saved sentiment model."""
+    try:
+        return PredictReviewResponse(**predict_single_review(payload.text))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {exc}") from exc

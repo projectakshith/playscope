@@ -235,3 +235,38 @@ def predict_sentiment(records: list[dict[str, Any]]) -> tuple[list[str], Sentime
         ),
     )
     return preds, breakdown, report
+
+
+def predict_single_review(text: str) -> dict[str, Any]:
+    """Classify a single custom review and return top contributing n-grams."""
+    model, vectorizer, _ = load_sentiment_bundle()
+    cleaned = clean_text(text, remove_stopwords=True)
+    vec_input = cleaned if cleaned.strip() else "neutral"
+    X = vectorizer.transform([vec_input])
+    pred = str(model.predict(X)[0])
+
+    top_terms: list[dict[str, Any]] = []
+    if hasattr(model, "coef_") and hasattr(model, "classes_"):
+        classes = list(model.classes_)
+        if pred in classes:
+            c_idx = classes.index(pred)
+            vocab = vectorizer.get_feature_names_out()
+            nz = X.nonzero()[1]
+            contribs = []
+            for j in nz:
+                tfidf_val = float(X[0, j])
+                contrib = tfidf_val * float(model.coef_[c_idx, j])
+                contribs.append((str(vocab[j]), round(tfidf_val, 4), round(contrib, 4)))
+            contribs.sort(key=lambda item: abs(item[2]), reverse=True)
+            top_terms = [
+                {"term": term, "tfidf": tfidf_val, "weight": weight}
+                for term, tfidf_val, weight in contribs[:8]
+            ]
+
+    return {
+        "raw_text": text,
+        "cleaned_text": cleaned,
+        "predicted_sentiment": pred,
+        "top_terms": top_terms,
+        "note": "Discrete prediction from the saved model; linear term contributions are shown without uncalibrated probability scores.",
+    }

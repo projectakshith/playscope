@@ -85,3 +85,9 @@ def test_api_health_and_model_report() -> None:
     assert report_res.status_code == 200
     data = report_res.json()
     assert len(data["comparisons"]) == 6
+
+    pred_res = client.post("/api/predict", json={"text": "love the offline mode, works great!"})
+    assert pred_res.status_code == 200
+    pred_data = pred_res.json()
+    assert pred_data["predicted_sentiment"] == "Positive"
+    assert len(pred_data["top_terms"]) > 0

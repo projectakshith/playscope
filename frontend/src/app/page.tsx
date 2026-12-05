@@ -6,6 +6,7 @@ import { EdaSection } from "@/components/EdaSection";
 import { PixelBotIcon, PixelPlayIcon, PixelStarIcon } from "@/components/PixelIcons";
 import { PipelineLoader, type StageState, type VisualTelemetry } from "@/components/PipelineLoader";
 import { ReviewsExplorer } from "@/components/ReviewsExplorer";
+import { ReviewTester } from "@/components/ReviewTester";
 import { SearchForm } from "@/components/SearchForm";
 import { SentimentSection } from "@/components/SentimentSection";
 import { TopicsSection } from "@/components/TopicsSection";
@@ -282,6 +283,10 @@ export default function HomePage() {
         </div>
 
         {/* Below-the-fold Live Pipeline & Final Analysis */}
+        <div className="pt-8">
+          <ReviewTester />
+        </div>
+
         {error && (
           <div className="my-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-rose-200 bg-rose-50 p-5 text-xs text-rose-900">
             <div>

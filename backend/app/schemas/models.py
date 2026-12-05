@@ -177,3 +177,21 @@ class AnalyzeResponse(BaseModel):
     topics: TopicModellingResult
     reviews: list[AnalyzedReview]
     metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class PredictReviewRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=2000, description="Custom review text to classify")
+
+
+class TermContribution(BaseModel):
+    term: str
+    tfidf: float
+    weight: float
+
+
+class PredictReviewResponse(BaseModel):
+    raw_text: str
+    cleaned_text: str
+    predicted_sentiment: Literal["Positive", "Neutral", "Negative"]
+    top_terms: list[TermContribution]
+    note: str

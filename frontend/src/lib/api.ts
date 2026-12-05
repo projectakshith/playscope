@@ -68,3 +68,24 @@ export async function analyzeAppStream(
   }
   return finalPayload;
 }
+
+export interface PredictReviewResult {
+  raw_text: string;
+  cleaned_text: string;
+  predicted_sentiment: "Positive" | "Neutral" | "Negative";
+  top_terms: Array<{ term: string; tfidf: number; weight: number }>;
+  note: string;
+}
+
+export async function predictCustomReview(text: string): Promise<PredictReviewResult> {
+  const res = await fetch(`${API_BASE}/api/predict`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody.detail || `Prediction failed with status ${res.status}`);
+  }
+  return res.json();
+}
