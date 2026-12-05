@@ -2,57 +2,97 @@
 
 PlayScope is a general-purpose academic NLP system and interactive web application that analyzes reviews for **any app or game** on the Google Play Store using a **Next.js** frontend and a **Python (FastAPI + scikit-learn)** backend.
 
+---
+
+## Core Capabilities
+
+| Stage | Description | Implementation |
+| --- | --- | --- |
+| **01 · HTML & DOM Parsing** | Resolves app names, package IDs, or Play Store URLs via `httpx` + `lxml` XPath | `backend/app/services/scraper.py` |
+| **02 · Review Extraction** | Paginates up to 1,000 newest reviews via Play Store `batchexecute` RPC | `backend/app/services/scraper.py` |
+| **03 · Preprocessing & EDA** | Negation-preserving cleaning, `langdetect`, deduplication, n-grams & timeline | `backend/app/services/preprocessing.py`, `eda.py` |
+| **04 · Feature Extraction** | Compares Bag of Words (`CountVectorizer`) vs. `TfidfVectorizer` vectors | `backend/app/services/features.py` |
+| **05 · Sentiment Model** | Reusable `Logistic Regression + TF-IDF` classifier + live review playground | `backend/app/services/sentiment.py` |
+| **06 · Topic Discovery** | Dynamic per-app **LDA** (BoW) & **LSA** (`TruncatedSVD` on TF-IDF) | `backend/app/services/topics.py` |
+
+---
+
+## Sentiment Model Benchmark
+
+Trained offline across **8 diverse app categories** (`Minecraft`, `Instagram`, `Spotify`, `WhatsApp`, `Google Maps`, `Duolingo`, `Geometry Dash Lite`, `Discord` → **3,012** deduplicated reviews, stratified **2,409 train / 603 test**):
+
+| Model | Features | Accuracy | Macro-F1 |
+| --- | --- | --- | --- |
+| **Logistic Regression (Selected)** | **TF-IDF** | **0.7811** | **0.5569** |
+| Linear SVM | TF-IDF | 0.8010 | 0.5415 |
+| Linear SVM | BoW | 0.7894 | 0.5405 |
+| Logistic Regression | BoW | 0.7778 | 0.5269 |
+| Multinomial Naive Bayes | BoW | 0.7496 | 0.4981 |
+| Multinomial Naive Bayes | TF-IDF | 0.7562 | 0.4972 |
+
+See [docs/NLP_METHODOLOGY.md](docs/NLP_METHODOLOGY.md) for mathematical details, weak-label proxy caveats, and manual evaluation notes.
+
+---
+
 ## Project Structure
 
 ```text
 playscope/
 ├── backend/
 │   ├── app/
-│   │   ├── api/routes.py          # FastAPI REST endpoints
-│   │   ├── schemas/models.py      # Pydantic request/response schemas
-│   │   ├── services/
-│   │   │   ├── scraper.py         # Play Store search, URL parsing, review fetching
-│   │   │   ├── preprocessing.py   # Text cleaning, negation preservation, dedup, langdetect
-│   │   │   ├── eda.py             # Exploratory Data Analysis metrics
-│   │   │   ├── features.py        # BoW vs TF-IDF comparison & vector inspection
-│   │   │   ├── sentiment.py       # Reusable sentiment training, eval, and inference
-│   │   │   ├── topics.py          # Dynamic LSA (TruncatedSVD) & LDA topic modelling
-│   │   │   └── pipeline.py        # End-to-end analysis orchestrator
-│   │   └── main.py                # FastAPI app & CORS config
-│   ├── scripts/train_sentiment.py # Multi-category sentiment model training script
-│   ├── artifacts/                 # Saved model, vectorizer, and training_report.json
-│   ├── tests/test_pipeline.py     # Unit & API tests
+│   │   ├── api/routes.py          # REST & NDJSON streaming endpoints
+│   │   ├── schemas/models.py      # Pydantic request/response models
+│   │   ├── services/              # Scraper, EDA, features, sentiment, topics
+│   │   └── main.py                # FastAPI entrypoint & CORS config
+│   ├── scripts/train_sentiment.py # Multi-category model training script
+│   ├── artifacts/                 # Saved model, vectorizer & report
+│   ├── tests/test_pipeline.py     # Pytest suite
 │   └── requirements.txt
-├── frontend/                      # Next.js (App Router, TypeScript, Tailwind CSS)
+├── frontend/
 │   └── src/
-│       ├── app/page.tsx
-│       ├── components/            # SearchForm, AppHeader, EdaSection, SentimentSection, TopicsSection, ReviewsExplorer
-│       ├── lib/api.ts
-│       └── types/analysis.ts
+│       ├── app/page.tsx           # Landing, live pipeline & results view
+│       ├── components/            # Modular UI & visualization components
+│       ├── lib/                   # Streaming API client & offline demo data
+│       └── types/analysis.ts      # TypeScript interfaces
 └── docs/NLP_METHODOLOGY.md
 ```
 
-## Quick Start
+---
 
-### 1. Backend (Python / FastAPI)
-```bash
+## API Endpoints
+
+- `GET /api/health` — Backend liveness check
+- `GET /api/model/report` — Saved multi-category training & evaluation report
+- `POST /api/analyze` — Synchronous full NLP pipeline
+- `POST /api/analyze/stream` — Real-time NDJSON stream of stage progress + final analysis
+- `POST /api/predict` — Live sentiment prediction & term contributions for custom review text
+
+---
+
+## Local Development
+
+### 1. Backend (FastAPI)
+```powershell
 cd backend
-.\.venv\Scripts\activate
-# Optional: re-train the reusable sentiment model across 6 Play Store categories
-python scripts/train_sentiment.py
-# Start API server
-uvicorn app.main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
 ### 2. Frontend (Next.js)
-```bash
+```powershell
 cd frontend
 npm run dev
 ```
-Open `http://localhost:3000`, enter any app name (e.g., `Minecraft`, `Instagram`, `Spotify`, `WhatsApp`, `PUBG Mobile`, `Google Maps`) or Google Play Store URL, and run the pipeline.
+Open `http://localhost:3000`. An offline **demo** mode is also built into the UI if the backend is offline.
 
-### 3. Run Tests
-```bash
+### 3. Tests
+```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 ```
+
+---
+
+## Deployment
+
+- **Backend (Render)**: Root Directory `backend` · Build `pip install -r requirements.txt` · Start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Frontend (Vercel)**: Root Directory `frontend` · Env `NEXT_PUBLIC_API_URL=https://playscope.onrender.com`
