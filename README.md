@@ -1,6 +1,13 @@
-# PlayScope — Google Play Store Review Intelligence
+# playscope 
+playstore review intelligence system
 
-PlayScope is a general-purpose academic NLP system and interactive web application that analyzes reviews for **any app or game** on the Google Play Store using a **Next.js** frontend and a **Python (FastAPI + scikit-learn)** backend.
+playScope is a general purpose academic NLP system and interactive web application that analyzes reviews for **any app or game** on the Google Play Store using lxml + RPC to perform EDA, BoW vs. TF-IDF comparison, sentiment classification, and dynamic LDA/LSA topic discovery for any app.
+
+<img width="1856" height="883" alt="image" src="https://github.com/user-attachments/assets/7cf659e0-00f1-45c2-903a-6da668e44649" />
+<img width="1853" height="852" alt="image" src="https://github.com/user-attachments/assets/07c553ea-9911-4c94-8ba4-8cf9c816d81b" />
+<img width="1854" height="867" alt="image" src="https://github.com/user-attachments/assets/404725ae-d58c-483c-a38f-8389a5df8bde" />
+<img width="1866" height="888" alt="image" src="https://github.com/user-attachments/assets/f41255cd-eb65-4efa-83a8-9e9429198543" />
+<img width="1865" height="309" alt="image" src="https://github.com/user-attachments/assets/1bf5a354-f8de-4a83-8aa3-d1eb81e31d86" />
 
 ---
 
