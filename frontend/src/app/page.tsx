@@ -10,6 +10,7 @@ import { SearchForm } from "@/components/SearchForm";
 import { SentimentSection } from "@/components/SentimentSection";
 import { TopicsSection } from "@/components/TopicsSection";
 import { analyzeAppStream } from "@/lib/api";
+import { DEMO_ANALYSIS } from "@/lib/demoData";
 import type { AnalyzeResponse } from "@/types/analysis";
 
 const INITIAL_STAGES: StageState[] = [
@@ -30,15 +31,111 @@ export default function HomePage() {
   const [stages, setStages] = useState<StageState[]>(INITIAL_STAGES);
   const [telemetry, setTelemetry] = useState<VisualTelemetry>({ activeStage: "html" });
   const [error, setError] = useState<string | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
 
   const flowAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  const handleDemo = async () => {
+    setQuery("Spotify (Demo)");
+    setLoading(true);
+    setError(null);
+    setIsDemo(true);
+    setProgress(8);
+    setStages(INITIAL_STAGES.map((s) => ({ ...s, status: "pending", detail: "queued..." })));
+    requestAnimationFrame(() => {
+      flowAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    const demoSteps: Array<{
+      stage: string;
+      progress: number;
+      detail: string;
+      visual: Record<string, unknown>;
+    }> = [
+      {
+        stage: "html",
+        progress: 22,
+        detail: "parsed demo dom → spotify",
+        visual: {
+          query: "Spotify",
+          url: DEMO_ANALYSIS.app.url,
+          title: DEMO_ANALYSIS.app.title,
+          app_id: DEMO_ANALYSIS.app.app_id,
+          score: DEMO_ANALYSIS.app.score,
+          installs: DEMO_ANALYSIS.app.installs,
+          genre: DEMO_ANALYSIS.app.genre,
+        },
+      },
+      {
+        stage: "scrape",
+        progress: 54,
+        detail: "loaded 200 demo reviews",
+        visual: {
+          collected: 200,
+          total: 200,
+          snippets: DEMO_ANALYSIS.reviews.slice(0, 3).map((r) => r.content),
+        },
+      },
+      {
+        stage: "eda",
+        progress: 70,
+        detail: "193 unique reviews",
+        visual: {
+          raw_sample: DEMO_ANALYSIS.reviews[0].content,
+          cleaned_sample: DEMO_ANALYSIS.reviews[0].cleaned_content,
+          unique: DEMO_ANALYSIS.eda.unique_non_empty_count,
+          duplicates: DEMO_ANALYSIS.eda.duplicate_count,
+        },
+      },
+      {
+        stage: "features",
+        progress: 82,
+        detail: "extracted unigram + bigram vectors",
+        visual: {
+          tfidf: DEMO_ANALYSIS.features.samples[0].tfidf_top_terms,
+          vocab_size: DEMO_ANALYSIS.features.samples[0].bow_vocab_size,
+        },
+      },
+      {
+        stage: "sentiment",
+        progress: 92,
+        detail: "classified 114 pos · 15 neu · 64 neg",
+        visual: {
+          positive: DEMO_ANALYSIS.sentiment.positive,
+          neutral: DEMO_ANALYSIS.sentiment.neutral,
+          negative: DEMO_ANALYSIS.sentiment.negative,
+        },
+      },
+      {
+        stage: "topics",
+        progress: 99,
+        detail: "discovered 3 topic clusters",
+        visual: {
+          labels: DEMO_ANALYSIS.topics.lda_topics.map((t) => t.suggested_label),
+        },
+      },
+    ];
+
+    for (const step of demoSteps) {
+      setProgress(step.progress);
+      setStages((prev) =>
+        prev.map((s) => (s.id === step.stage ? { ...s, status: "done", detail: step.detail } : s))
+      );
+      setTelemetry((prev) => ({ ...prev, activeStage: step.stage, [step.stage]: step.visual }));
+      await new Promise((r) => setTimeout(r, 900));
+    }
+
+    setResult(DEMO_ANALYSIS);
+    setLoading(false);
+  };
 
   const handleAnalyze = async (overrideQuery?: string) => {
     const activeQuery = (overrideQuery ?? query).trim();
     if (!activeQuery) return;
     setLoading(true);
     setError(null);
+    setIsDemo(false);
     setProgress(4);
     setTelemetry({ activeStage: "html", html: { query: activeQuery } });
     setStages(INITIAL_STAGES.map((s) => ({ ...s, status: "pending", detail: "Queued..." })));
@@ -149,6 +246,7 @@ export default function HomePage() {
                 setNTopics={setNTopics}
                 loading={loading}
                 onSubmit={handleAnalyze}
+                onDemo={handleDemo}
               />
             </div>
           </section>
@@ -185,8 +283,17 @@ export default function HomePage() {
 
         {/* Below-the-fold Live Pipeline & Final Analysis */}
         {error && (
-          <div className="my-8 rounded-3xl border border-rose-200 bg-rose-50 p-5 text-xs text-rose-900">
-            <strong className="font-semibold">Pipeline Error:</strong> {error}
+          <div className="my-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-rose-200 bg-rose-50 p-5 text-xs text-rose-900">
+            <div>
+              <strong className="font-semibold">pipeline error:</strong> {error}
+            </div>
+            <button
+              type="button"
+              onClick={handleDemo}
+              className="rounded-full bg-[#141413] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#27272a]"
+            >
+              load offline demo →
+            </button>
           </div>
         )}
 
@@ -198,6 +305,11 @@ export default function HomePage() {
 
         {!loading && result && (
           <div className="animate-blur-soft space-y-14 pb-16 pt-6">
+            {isDemo && (
+              <div className="rounded-2xl border border-violet-200 bg-violet-50/70 px-5 py-3 text-xs text-violet-950">
+                offline demo mode · showing cached sample analysis for spotify (start or wake the backend for live play store queries).
+              </div>
+            )}
             <AppHeader app={result.app} />
             <EdaSection eda={result.eda} />
             <SentimentSection

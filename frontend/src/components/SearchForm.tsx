@@ -20,6 +20,7 @@ interface SearchFormProps {
   setNTopics: (n: number) => void;
   loading: boolean;
   onSubmit: (overrideQuery?: string) => void;
+  onDemo: () => void;
 }
 
 export function SearchForm({
@@ -31,6 +32,7 @@ export function SearchForm({
   setNTopics,
   loading,
   onSubmit,
+  onDemo,
 }: SearchFormProps) {
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,6 +83,14 @@ export function SearchForm({
               {app}
             </button>
           ))}
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onDemo}
+            className="rounded-full border border-violet-200 bg-violet-50/70 px-3 py-1 text-[11px] font-medium lowercase text-violet-900 transition hover:border-violet-400 disabled:opacity-40"
+          >
+            demo
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
